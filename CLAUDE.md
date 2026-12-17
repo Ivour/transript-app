@@ -113,7 +113,7 @@ s falešnými časovači.
   `--no-verify-jwt`) vrátí dočasný klíč → prohlížeč se připojí **přímo** na
   Soniox. Žádný relay audia přes server.
 - Edge Function: platnost klíče `TEMPORARY_KEY_TTL_SECONDS` (300 s) a
-  tvrdý strop session 30 min (`MAX_SESSION_DURATION_SECONDS`, Soniox sám
+  tvrdý strop session 60 min (`MAX_SESSION_DURATION_SECONDS`, Soniox sám
   ukončí spojení). Frontend čte `expiresAt`, takže funguje s jakoukoliv
   hodnotou.
 - `usage_sessions` (RLS: každý vidí a zapisuje jen své) se plní při stopu
@@ -229,7 +229,7 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
   vždy správně zavřela.
 - **Soniox účtuje celou dobu otevřeného streamu, ne jen zpracovaný zvuk**
   (dokumentace, stránka o keepalive), včetně prostojů s keepalive. Otevřený
-  WebSocket bez mikrofonu tedy stojí kredit (~0,12 $/h, strop 30 min z
+  WebSocket bez mikrofonu tedy stojí kredit (~0,12 $/h, strop 60 min z
   `MAX_SESSION_DURATION_SECONDS`). Proto je důležité zavřít socket při selhání
   mikrofonu, při Stopu před dokončením startu a při novém Startu
   (`sessionIdRef` a zrušení časovače ve `start`/`stop`, hotovo, na iPhonu

@@ -41,10 +41,10 @@ const TEMPORARY_KEY_TTL_SECONDS = 300;
  * the frontend (`useSonioxTranscription`) reacts by stopping the mic and
  * showing a friendly message. Purpose: protect Soniox credit if the user
  * forgets a session running (e.g. in a background tab), not to limit
- * normal usage — 30 minutes comfortably covers real transcription
+ * normal usage — 60 minutes comfortably covers real transcription
  * sessions. See .clinerules section 3.
  */
-const MAX_SESSION_DURATION_SECONDS = 30 * 60;
+const MAX_SESSION_DURATION_SECONDS = 60 * 60;
 
 
 interface SonioxTemporaryKeyApiResponse {

@@ -525,7 +525,7 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
         if (message.error_message) {
           const friendlyMessage =
             message.error_type === SONIOX_SESSION_EXPIRED_ERROR_TYPE
-              ? "Přepis byl automaticky zastaven po 30 minutách (bezpečnostní limit)."
+              ? "Přepis byl automaticky zastaven po 60 minutách (bezpečnostní limit)."
               : message.error_message;
           handleUnexpectedTermination(friendlyMessage);
           return;
@@ -593,7 +593,7 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
 
       // Mic denied/failed: no audio will ever come, but the socket opened in
       // parallel is already a billed stream (kept alive by pings for up to
-      // 30 min). Close it. The mic error itself is shown via `audioError`.
+      // 60 min). Close it. The mic error itself is shown via `audioError`.
       // Skipped if Stop/a newer Start took over, they own the socket now.
       if (!micRunning && sessionIdRef.current === sessionId) {
         closeSocket();
