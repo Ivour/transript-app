@@ -18,9 +18,9 @@ import {
  * same API as v5 but measured ~900 ms "word -> text" in desktop Arc vs ~570 ms
  * on v5 (2026-11-16). v6 is also slower in Soniox's own web playground
  * (2026-11-19), so the delay is the model itself, not this app. v6 is the
- * default anyway (user's decision 2026-11-19: v5 goes away soon and v6
- * promises better accuracy/diarization); v5 stays selectable for comparison
- * until it is removed on 2026-12-15;
+ * default anyway (user's decision 2026-11-19, kept 2026-12-22: v6 promises
+ * better accuracy/diarization); v5 stays selectable for comparison until it
+ * is removed on 2027-02-01 (Soniox postponed it from 2026-12-15);
  * after that Soniox routes "stt-rt-v5" to v6 anyway, so this toggle stops
  * making a difference and should be removed.
  */

@@ -1,6 +1,6 @@
 # Ladění přepisu: stav, měření, otevřené věci
 
-Stav k 2026-10-10 (první kolo měření v testovacím buildu + první úprava kódu).
+Stav k 2026-12-22 (první kolo měření v testovacím buildu proběhlo 2026-10-10).
 Pravidla a rozhodnutí jsou v `CLAUDE.md`; tady jsou čísla a stav jednotlivých
 nápadů. Parametry Sonioxu před změnou ověř v dokumentaci.
 
@@ -9,12 +9,12 @@ nápadů. Parametry Sonioxu před změnou ověř v dokumentaci.
 | Co | Stav |
 |---|---|
 | Zavírání WebSocketu při selhání mikrofonu / Stopu před startem / Stop → Start | **Hotovo a odzkoušeno na iPhonu 2026-10-10** (bod 10) |
-| Klíč Sonioxu do protokolu WebSocketu | **Odloženo uživatelem, ale nutné před 15. 1. 2027** (bod 8) |
+| Klíč Sonioxu do protokolu WebSocketu | **Funguje na localhostu (2026-12-22), zbývá nasadit před 15. 1. 2027 a zkusit na iPhonu** (bod 8) |
 | Měření v hluku / s Rode (situace E) a A/B potlačení šumu, ozvěny, AGC | **Chybí** (bod 7) |
 | Latence (první text 610 ms, zčernání 4,7 s) | Změřeno, v aplikaci není co zrychlit |
 | Hlavní vlákno, Blob URL pro worklet, indikátor spojení | Odloženo (body 3, 4, 12) |
 | EU server Sonioxu (bez US zálohy) | **Kód hotový 2026-10-12, čeká na nasazení a měření na iPhonu** (bod 13) |
-| Model Sonioxu `stt-rt-v6` | **Pomalejší než v5 (Arc ~900 vs ~570 ms, potvrzeno i na webu Sonioxu) → model, ne appka; výchozí v6 (rozhodl uživatel 2026-11-19), v5 přepínačem do 15. 12.** (bod 14) |
+| Model Sonioxu `stt-rt-v6` | **Pomalejší než v5 (Arc ~900 vs ~570 ms, potvrzeno i na webu Sonioxu) → model, ne appka; výchozí v6 (rozhodl uživatel 2026-11-19, potvrdil 2026-12-22), v5 přepínačem do 1. 2. 2027** (bod 14) |
 | Ruční `finalize`, konec věty při Stopu, statistiky, odstranění bufferu | Rozhodnuto nedělat (viz dole) |
 
 ## Výsledky měření (2026-10-10)
@@ -68,12 +68,12 @@ zvedne hlavu a v jediném skoku zmizí v houští.“
 
 ## Otevřené věci
 
-**Bod 8: termín 15. 1. 2027 (odloženo, ale nutné).** Soniox od tohoto data
-odmítne spojení, které posílá klíč jen v `api_key` úvodní zprávy. Appka to
-dělá. Oprava: `new WebSocket(url, ["soniox-api-key", apiKey])` a `api_key` z
-úvodní zprávy vynechat (`useSonioxTranscription.ts`; `SonioxSessionConfig.api_key`
-v `lib/soniox.ts` udělat nepovinný). Dokumentace: `websocket-api`,
-`guides/migrate-websocket-authentication`. Riziko: dočasné klíče `snx_temp_…`
+**Bod 8: termín 15. 1. 2027 (na localhostu funguje 2026-12-22, zbývá nasadit a zkusit na iPhonu).**
+Soniox od tohoto data odmítne spojení, které posílá klíč jen v `api_key` úvodní
+zprávy. Appka teď klíč posílá se spojením:
+`new WebSocket(url, ["soniox-api-key", apiKey])`, v úvodní zprávě už není
+(`useSonioxTranscription.ts`, `lib/soniox.ts`). Dokumentace:
+`docs.soniox.com/guides/authentication/migrate-websocket-authentication`. Riziko: dočasné klíče `snx_temp_…`
 v protokolech fungují, starší `temp:` formát jen v hlavičce `Authorization`,
 kterou prohlížeč nenastaví. Po změně hned zkusit Start. Návrh commitu: `feat:
 send Soniox key via WebSocket protocols`.
@@ -159,7 +159,7 @@ A). Očekávání ~535 ms. Zčernání a spojení by se zhoršit neměly.
 
 Soniox vydal 2026-11-03 `stt-rt-v6`. API je stejné jako u v5, mění se jen
 název modelu (`SONIOX_MODEL` v `useSonioxTranscription.ts`). v5 se vypne
-2026-12-15 a požadavky na něj se pak samy přesměrují na v6; návrat na v5 je
+2027-02-01 (Soniox posunul z 2026-12-15) a požadavky na něj se pak samy přesměrují na v6; návrat na v5 je
 do té doby jeden řádek. Supabase funkce ani klíč se nemění.
 
 Soniox uvádí vyšší přesnost, lepší diarizaci v dlouhých rozhovorech a
@@ -186,7 +186,7 @@ Desktop není cílové zařízení, ale +330 ms je víc než šum měření (roz
 chunků byly 60–70 ms). Možné příčiny: v6 čeká na víc kontextu před prvním
 nefinálním textem (vyšší přesnost za cenu latence), nebo je v6 v EU regionu
 čerstvě nasazený a vytížený. Pokud to na iPhonu potvrdí, má smysl napsat
-Sonioxu (support), protože po 15. 12. jiná volba není.
+Sonioxu (support), protože po vypnutí v5 jiná volba není.
 
 **Rozbor (2026-11-19):** naše strana se mezi v5 a v6 liší jen názvem modelu,
 dokumentace v6 o latenci nic neříká a nemá žádný parametr na první text.
@@ -209,7 +209,7 @@ stejně rychle (ověřeno simulací v Node). Hypotézy: (1) artefakt měření, 
 tedy mimo naši aplikaci a nejspíš i mimo EU server. Příčina je v modelu
 (hypotéza 2), ne v měření ani v appce. Opravit se to u nás nedá. Výchozí
 je přesto v6 (rozhodl uživatel 2026-11-19), počítat s ~+300 ms do prvního
-textu; v5 jde pro srovnání zapnout v panelu do jeho vypnutí 2026-12-15. Na oplátku by v6 měl být přesnější a lépe držet mluvčí v dlouhých
+textu; v5 jde pro srovnání zapnout v panelu do jeho vypnutí 2027-02-01. Na oplátku by v6 měl být přesnější a lépe držet mluvčí v dlouhých
 rozhovorech, to stojí za ověření v reálném rozhovoru. Případně napsat
 supportu Sonioxu.
 
@@ -219,7 +219,12 @@ mluvčích“ se odstranily, panel měří zase jen původní čísla. „Jen č
 rozhovory s angličtinou. Hypotéza 3 (striktní čeština nebo diarizace
 zpomaluje v6) se už netestovala.
 
-Po 2026-12-15 odstranit přepínač modelu (`SONIOX_MODELS`, `model` v
+**Kontrola 2026-12-22:** v5 poběží do 2027-02-01, uživatel přesto nechal
+výchozí v6. Dokumentace dál nemá žádný parametr na první text. Jediný
+nevyzkoušený nápad je hypotéza 3: na v6 vypnout „Jen čeština (striktně)“ a
+porovnat „slovo → text“ na stejném textu.
+
+Po 2027-02-01 odstranit přepínač modelu (`SONIOX_MODELS`, `model` v
 `DEFAULT_TUNING`).
 
 ## Rozhodnuto nedělat (neotevírat bez nového důvodu)

@@ -35,6 +35,15 @@ export const SONIOX_NUM_CHANNELS = 1;
 /** Language hint(s) for the realtime model — Czech only for this app. */
 export const SONIOX_LANGUAGE_HINTS = ["cs"] as const;
 
+/**
+ * Marker entry of the WebSocket protocols list, followed by the temporary key:
+ * `new WebSocket(url, [SONIOX_API_KEY_PROTOCOL, key])`. Browsers can't set an
+ * Authorization header on a WebSocket, and from 2027-01-15 Soniox refuses a
+ * key sent only as `api_key` in the first message. Works only with
+ * `snx_temp_…` keys: the older `temp:` format isn't a valid protocol name.
+ */
+export const SONIOX_API_KEY_PROTOCOL = "soniox-api-key";
+
 /** Name of the Supabase Edge Function that mints a temporary Soniox key. */
 export const SONIOX_TOKEN_FUNCTION_NAME = "soniox-token";
 
@@ -47,9 +56,11 @@ export interface SonioxTemporaryKeyResponse {
   expiresAt: string;
 }
 
-/** First message sent over the WS to configure the Soniox session. */
+/**
+ * First message sent over the WS to configure the Soniox session. No API key
+ * here, it goes with the connection (see SONIOX_API_KEY_PROTOCOL).
+ */
 export interface SonioxSessionConfig {
-  api_key: string;
   model: string;
   audio_format: string;
   sample_rate: number;

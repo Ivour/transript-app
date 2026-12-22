@@ -73,6 +73,9 @@ Uživatel je React vývojář (medior), **audio a zpracování signálu nezná**
 - **Přepisy se nikam neukládají.** Jediná DB tabulka je `usage_sessions`.
 - **Auto-stop při odchodu do pozadí** (`visibilitychange`, `pagehide`) chrání
   kredit před zapomenutou session.
+- **Ztráta zvuku během přepisu se neřeší** (odpojený Rode, hovor nebo Siri
+  převezme mikrofon; rozhodl uživatel 2026-12-22). Appka pak může dál
+  ukazovat, že nahrává, a Soniox účtuje do Stopu.
 - **Safari se nenastavuje na „vždy povolit“ mikrofon.** Uživatel ho povoluje
   ručně v promptu po každém tapu na Start. Důsledky: WebSocket (otevírá se
   souběžně s mikrofonem) je obvykle otevřený dřív, než přijde první zvuk, takže
@@ -189,8 +192,9 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
   (vyšel 2026-11-03, stejné API) měl v Arcu „slovo → text“ ~900 ms proti
   ~570 ms na v5 (2026-11-16). Pomalejší je i na webu Sonioxu (playground,
   2026-11-19), takže jde o model a v appce se to opravit nedá. Výchozí je
-  přesto v6 (rozhodl uživatel 2026-11-19: v5 brzy zmizí, v6 slibuje lepší
-  přesnost a diarizaci); v5 jde do vypnutí zapnout pro srovnání. v5 Soniox vypne 2026-12-15 a požadavky na něj přesměruje na v6;
+  přesto v6 (rozhodl uživatel 2026-11-19 kvůli lepší přesnosti a diarizaci;
+  potvrdil 2026-12-22, i když v5 poběží déle); v5 jde do vypnutí zapnout pro
+  srovnání. v5 Soniox vypne 2027-02-01 (posunuto z 2026-12-15) a požadavky na něj přesměruje na v6;
   pak přepínač nic nemění a je třeba ho odstranit (`VYLEPSENI.md`, bod 14).
   `language_hints: ["cs"]` (striktně podle přepínače, výchozí zap),
   `enable_speaker_diarization` vždy. v6 píše
@@ -234,20 +238,21 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
   mikrofonu, při Stopu před dokončením startu a při novém Startu
   (`sessionIdRef` a zrušení časovače ve `start`/`stop`, hotovo, na iPhonu
   odzkoušeno 2026-10-10).
-- **Klíč se posílá jen v úvodní zprávě (`api_key`), což Soniox od 15. 1. 2027
-  odmítne.** V prohlížeči musí klíč jít přes seznam protokolů WebSocketu:
-  `new WebSocket(url, ["soniox-api-key", klíč])`, `api_key` se pak z úvodní
-  zprávy vynechá. **Odloženo uživatelem, ale termín platí** (viz „Otevřené
-  úkoly“). Funguje jen s dočasnými klíči ve formátu `snx_temp_…` (starší
+- **Klíč jde se spojením, přes seznam protokolů WebSocketu** (od 2026-12-22):
+  `new WebSocket(url, ["soniox-api-key", klíč])`, v úvodní zprávě `api_key`
+  není. Starý způsob (jen `api_key` v úvodní zprávě) Soniox od 15. 1. 2027
+  odmítne, nevracet. Neplatný klíč nezruší otevření spojení, chyba 401 přijde
+  jako zpráva. Funguje jen s dočasnými klíči ve formátu `snx_temp_…` (starší
   `temp:` formát jen v hlavičce `Authorization`, kterou prohlížeč nenastaví).
 
-## Otevřené úkoly (stav k 2026-10-10)
+## Otevřené úkoly (stav k 2026-12-22)
 
 Podrobnosti, zdůvodnění a výsledky měření jsou ve `VYLEPSENI.md`.
 
-1. **Klíč Sonioxu do protokolu WebSocketu** — nutné před **15. 1. 2027**
-   (`VYLEPSENI.md`, bod 8). Uživatel to zatím odložil, připomeň to při práci na
-   spojení se Sonioxem.
+1. **Klíč Sonioxu v protokolu WebSocketu** — kód hotový, se skutečným
+   klíčem funguje na localhostu (Vivaldi, 2026-12-22). Zbývá nasadit před
+   **15. 1. 2027** a vyzkoušet na iPhonu
+   (`VYLEPSENI.md`, bod 8).
 2. **Měření v hluku / s Rode** (situace E) a podle přepisu rozhodnout o
    potlačení šumu, ozvěny a automatické hlasitosti (`VYLEPSENI.md`, bod 7).
 3. Zavírání WebSocketu je odzkoušené na iPhonu (Nepovolit, Stop hned po

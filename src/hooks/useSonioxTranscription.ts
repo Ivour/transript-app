@@ -4,6 +4,7 @@ import { useAuth } from "./useAuth";
 import { useSonioxKeyPrefetch } from "./useSonioxKeyPrefetch";
 import { supabase } from "../lib/supabase";
 import {
+  SONIOX_API_KEY_PROTOCOL,
   SONIOX_LANGUAGE_HINTS,
   SONIOX_NUM_CHANNELS,
   SONIOX_SESSION_EXPIRED_ERROR_TYPE,
@@ -261,6 +262,11 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
     onPcmChunk: sendOrBuffer,
     onLevel: setMicLevelDb,
   });
+  // The hook returns a new object on every render (~10x/s from the level
+  // meter), its functions are stable. Depend on the functions, otherwise
+  // `stop` changes every time and the visibility/pagehide listeners below
+  // are re-subscribed with it.
+  const { start: startCapture, stop: stopCapture } = audioCapture;
 
 
   const closeSocket = useCallback(() => {
@@ -340,19 +346,19 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
    */
   const handleUnexpectedTermination = useCallback(
     (message: string) => {
-      audioCapture.stop();
+      stopCapture();
       logUsageSession();
       setError(message);
       setStatus("error");
       closeSocket();
     },
-    [audioCapture, logUsageSession, closeSocket],
+    [stopCapture, logUsageSession, closeSocket],
   );
 
   const stop = useCallback(() => {
     sessionIdRef.current++;
     setStatus((prev) => (prev === "idle" ? prev : "stopping"));
-    audioCapture.stop();
+    stopCapture();
 
     const socket = socketRef.current;
     if (socket && socket.readyState === WebSocket.OPEN) {
@@ -375,7 +381,7 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
       setStatus("idle");
       stopTimeoutRef.current = null;
     }, 300);
-  }, [audioCapture, closeSocket, logUsageSession]);
+  }, [stopCapture, closeSocket, logUsageSession]);
 
   /**
    * Auto-stops an active session when the app is backgrounded (tab hidden,
@@ -459,7 +465,7 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
       // WebSocket is open/configured are safely buffered in
       // `pendingChunksRef` and flushed once the session is ready, so no
       // audio is lost either way.
-      const audioCapturePromise = audioCapture.start(audioQualityMode, tuning);
+      const audioCapturePromise = startCapture(audioQualityMode, tuning);
 
       // Usually resolves instantly — the key was prefetched on page load.
       const { apiKey } = await takeKey();
@@ -468,13 +474,17 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
       // don't open a socket for a session that no longer exists.
       if (sessionIdRef.current !== sessionId) return;
 
-      const socket = new WebSocket(SONIOX_WEBSOCKET_URL);
+      // An invalid key doesn't fail the handshake: the socket opens and an
+      // error message follows, handled in `onmessage` like any other error.
+      const socket = new WebSocket(SONIOX_WEBSOCKET_URL, [
+        SONIOX_API_KEY_PROTOCOL,
+        apiKey,
+      ]);
       socket.binaryType = "arraybuffer";
       socketRef.current = socket;
 
       socket.onopen = () => {
         const config: SonioxSessionConfig = {
-          api_key: apiKey,
           // Model is a tuning toggle (v5 vs v6), see SONIOX_MODELS in lib/tuning.ts.
           model: tuning.model,
           audio_format: AUDIO_QUALITY_FORMAT[audioQualityMode],
@@ -601,11 +611,11 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
       }
     } catch (err) {
       closeSocket();
-      audioCapture.stop();
+      stopCapture();
       setError((err as Error).message);
       setStatus("error");
     }
-  }, [audioCapture, closeSocket, handleUnexpectedTermination, takeKey]);
+  }, [startCapture, stopCapture, closeSocket, handleUnexpectedTermination, takeKey]);
 
 
 
