@@ -3,10 +3,15 @@
 // Mints a short-lived Soniox API key for the browser, so the permanent
 // Soniox key never has to leave the server (see .clinerules section 3).
 //
-// Auth: Supabase verifies the caller's JWT automatically before this
-// function runs (the function is NOT deployed with --no-verify-jwt), so by
-// the time this code executes, the request is already known to come from
-// an authenticated (i.e. the single allowed) user.
+// Auth: this function must identify the caller itself. The platform check
+// (`verify_jwt`, kept on, never deploy with --no-verify-jwt) also lets the
+// project's publishable key through, and that key is public (it ships in the
+// browser bundle), so passing it says nothing about who is calling. Here the
+// token is checked with Supabase Auth and every signed-in account gets a key
+// (the author's and the demo accounts for companies, all created by hand).
+// This is only as strong as sign-ups being DISABLED in the Supabase
+// dashboard: with them on, anybody can create an account and spend the
+// Soniox credit.
 //
 // Secrets required (set via `supabase secrets set SONIOX_API_KEY=...`):
 //   SONIOX_API_KEY — permanent Soniox API key from the **EU project**. It
@@ -46,10 +51,54 @@ const TEMPORARY_KEY_TTL_SECONDS = 300;
  */
 const MAX_SESSION_DURATION_SECONDS = 60 * 60;
 
-
 interface SonioxTemporaryKeyApiResponse {
   api_key: string;
   expires_at: string;
+}
+
+function jsonResponse(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+/**
+ * The project's public API key, required by the Auth API next to the user's
+ * token. Both variables are injected by Supabase; the legacy anon key is only
+ * a fallback, it stops working once legacy keys are disabled.
+ */
+function getPublicApiKey(): string {
+  try {
+    const keys: Record<string, string> = JSON.parse(
+      Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}",
+    );
+    const key = keys.default ?? Object.values(keys)[0];
+    if (key) return key;
+  } catch {
+    // Malformed value — use the legacy key.
+  }
+  return Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+}
+
+/**
+ * Whether the request comes from a signed-in user. Asks Supabase Auth rather
+ * than just decoding the JWT, so API keys, expired tokens, signed-out
+ * sessions and deleted accounts are all rejected.
+ */
+async function isSignedIn(req: Request): Promise<boolean> {
+  const authorization = req.headers.get("Authorization");
+  if (!authorization) return false;
+
+  const response = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/user`, {
+    headers: { Authorization: authorization, apikey: getPublicApiKey() },
+  });
+  if (!response.ok) {
+    await response.body?.cancel();
+    return false;
+  }
+  const user: { id?: string } = await response.json();
+  return Boolean(user.id);
 }
 
 Deno.serve(async (req: Request) => {
@@ -58,31 +107,23 @@ Deno.serve(async (req: Request) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
-
-  const sonioxApiKey = Deno.env.get("SONIOX_API_KEY");
-
-  // TODO(user): remove this guard once `SONIOX_API_KEY` is set via
-  // `supabase secrets set SONIOX_API_KEY=...` — see .clinerules section 3.
-  if (!sonioxApiKey) {
-    return new Response(
-      JSON.stringify({
-        error:
-          "SONIOX_API_KEY secret is not configured on the Supabase project yet.",
-      }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
-  }
-
+  // Details of failures go to the function log only, never to the caller.
   try {
+    // Before anything else, so an unknown caller learns nothing but "401".
+    if (!(await isSignedIn(req))) {
+      return jsonResponse(401, { error: "Not signed in" });
+    }
+
+    const sonioxApiKey = Deno.env.get("SONIOX_API_KEY");
+    if (!sonioxApiKey) {
+      console.error("Missing secret: SONIOX_API_KEY");
+      return jsonResponse(500, { error: "Function is not configured" });
+    }
+
+    if (req.method !== "POST") {
+      return jsonResponse(405, { error: "Method not allowed" });
+    }
+
     const sonioxResponse = await fetch(SONIOX_TEMPORARY_KEY_URL, {
       method: "POST",
       headers: {
@@ -93,45 +134,29 @@ Deno.serve(async (req: Request) => {
         usage_type: "transcribe_websocket",
         expires_in_seconds: TEMPORARY_KEY_TTL_SECONDS,
         max_session_duration_seconds: MAX_SESSION_DURATION_SECONDS,
+        // The frontend takes a fresh key for every Start, so a key that leaks
+        // is worthless once its session has begun.
+        single_use: true,
       }),
     });
 
-
     if (!sonioxResponse.ok) {
-      const errorBody = await sonioxResponse.text();
-      return new Response(
-        JSON.stringify({
-          error: `Soniox API error (${sonioxResponse.status}): ${errorBody}`,
-        }),
-        {
-          status: 502,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
+      console.error(
+        `Soniox API error (${sonioxResponse.status}):`,
+        await sonioxResponse.text(),
       );
+      return jsonResponse(502, { error: "Soniox refused to issue a key" });
     }
 
     const sonioxData: SonioxTemporaryKeyApiResponse =
       await sonioxResponse.json();
 
-    return new Response(
-      JSON.stringify({
-        apiKey: sonioxData.api_key,
-        expiresAt: sonioxData.expires_at,
-      }),
-      {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
+    return jsonResponse(200, {
+      apiKey: sonioxData.api_key,
+      expiresAt: sonioxData.expires_at,
+    });
   } catch (err) {
-    return new Response(
-      JSON.stringify({
-        error: `Unexpected error calling Soniox: ${(err as Error).message}`,
-      }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
+    console.error("Unexpected error:", err);
+    return jsonResponse(500, { error: "Unexpected error" });
   }
 });

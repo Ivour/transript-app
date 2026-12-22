@@ -4,8 +4,8 @@ import { useAuth } from "../hooks/useAuth";
 import { Button } from "@/components/ui/button";
 
 /**
- * Single-user sign-in screen. No public sign-up exists in this app — the
- * only account is created manually in the Supabase dashboard (see
+ * Sign-in screen. No public sign-up exists in this app — accounts (the
+ * author's, demo ones) are created manually in the Supabase dashboard (see
  * .clinerules section 0 & 3).
  */
 export default function LoginPage() {

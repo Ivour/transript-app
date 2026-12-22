@@ -5,8 +5,8 @@ import { AuthContext, type AuthContextValue } from "./auth-context";
 
 /**
  * Wraps Supabase Auth session state for the whole app. Auth is
- * intentionally minimal: a single author-only account, email/password, no
- * public sign-up (see .clinerules section 0 & 7).
+ * intentionally minimal: a few accounts created by hand (the author's and
+ * demo ones for companies), email/password, no public sign-up (see .clinerules section 0 & 7).
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);

@@ -1,7 +1,7 @@
 # TranscribeApp
 
 Živý přepis češtiny na text s rozlišením mluvčích (diarizace). Webová appka
-(React + Vite) jen pro autora, cílové zařízení **iPhone 16 Pro, Safari**.
+(React + Vite) pro autora a na ukázku firmám, cílové zařízení **iPhone 16 Pro, Safari**.
 Vývoj a rychlé zkoušky běží často v desktopovém Chromiu (Arc) na localhostu —
 audio se tam chová jinak než na iPhonu. Přepis dělá **Soniox** (realtime
 WebSocket), přihlášení a vydávání klíčů **Supabase**.
@@ -16,8 +16,9 @@ Komunikace s uživatelem česky. Kód, komentáře a commity anglicky, texty v U
 3. Spotřeba dat a baterie.
 
 Čistý a čitelný kód je důležitý, ale není to priorita: když je v konfliktu s
-latencí nebo přesností, ustupuje. Multi-tenant ani veřejní uživatelé se
-neřeší. Použití je i v hlučném prostředí, někdy s externím bezdrátovým
+latencí nebo přesností, ustupuje. Účtů je víc (autor a ukázkové
+účty pro firmy, zakládané ručně v Supabase), veřejní uživatelé se neřeší a
+ladí se podle iPhonu autora. Použití je i v hlučném prostředí, někdy s externím bezdrátovým
 mikrofonem Rode.
 
 ## Kdo za co odpovídá
@@ -111,10 +112,20 @@ s falešnými časovači.
   `VITE_SUPABASE_URL` a `VITE_SUPABASE_ANON_KEY`.
 - `.env.local` je mimo git. Neotevírej ho a nevypisuj hodnoty (kdyby bylo
   potřeba, jen názvy proměnných).
-- Tok: přihlášení (Supabase Auth, jediný ručně vytvořený účet, bez
-  registrace) → Edge Function `soniox-token` (ověřuje JWT, nenasazovat s
-  `--no-verify-jwt`) vrátí dočasný klíč → prohlížeč se připojí **přímo** na
-  Soniox. Žádný relay audia přes server.
+- Tok: přihlášení (Supabase Auth, ručně vytvořené účty, bez
+  registrace) → Edge Function `soniox-token` (nenasazovat s
+  `--no-verify-jwt`) vrátí dočasný klíč na jedno použití → prohlížeč se připojí
+  **přímo** na Soniox. Žádný relay audia přes server.
+- **Samotné `verify_jwt` volajícího neověří** (zjištěno 2026-12-22): pustí i
+  veřejný klíč aplikace z buildu, takže klíč k Sonioxu mohl získat kdokoliv.
+  `soniox-token` proto sám ověří uživatele přes Supabase Auth a klíč vydá
+  každému přihlášenému účtu (rozhodl uživatel 2026-12-22, bez limitu a bez
+  přehledu čerpání podle účtů). Tuto kontrolu neodstraňovat; platí i pro
+  každou další Edge Function.
+- **Registrace musí být v Supabase vypnutá** (Authentication, nastavení
+  přihlašování), jinak si účet založí a na náš kredit přepisuje kdokoliv.
+  2026-12-22 byla omylem zapnutá. Účty pro firmy se zakládají ručně v
+  Authentication → Users a po skončení ukázky se tam mažou.
 - Edge Function: platnost klíče `TEMPORARY_KEY_TTL_SECONDS` (300 s) a
   tvrdý strop session 60 min (`MAX_SESSION_DURATION_SECONDS`, Soniox sám
   ukončí spojení). Frontend čte `expiresAt`, takže funguje s jakoukoliv

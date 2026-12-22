@@ -14,7 +14,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
  * Singleton Supabase client for the whole app.
  *
  * Scope of use (see .clinerules section 7 — kept intentionally narrow):
- * - Auth: single-user email/password sign in (no public sign-up).
+ * - Auth: email/password sign in (no public sign-up).
  * - Edge Functions: minting short-lived Soniox API keys
  *   (see `src/lib/soniox.ts`).
  *
