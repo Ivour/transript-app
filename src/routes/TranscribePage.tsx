@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useSonioxTranscription } from "../hooks/useSonioxTranscription";
 import { useWakeLock } from "../hooks/useWakeLock";
@@ -6,6 +6,7 @@ import { useTheme } from "../hooks/useTheme";
 import AppHeader from "../components/AppHeader";
 import RecordButton from "../components/RecordButton";
 import TranscriptView from "../components/TranscriptView";
+import { SpeakerButton, SpeakerPanel } from "../components/SpeakerPicker";
 import LevelFilter from "../components/LevelFilter";
 import FontSizeControl from "../components/FontSizeControl";
 import TuningPanel from "../components/TuningPanel";
@@ -16,6 +17,12 @@ import {
   type AudioQualityMode,
 } from "../audio/constants";
 import { cn } from "../lib/cn";
+import {
+  applySpeakerFilter,
+  isHiddenSpeakerTalking,
+  listSpeakers,
+  toggleSpeaker,
+} from "../lib/transcript";
 import { DEFAULT_TUNING, type TuningSettings } from "../lib/tuning";
 
 /** Round 48px dock button (theme, weak signal). */
@@ -32,6 +39,8 @@ export default function TranscribePage() {
   const {
     status,
     transcript,
+    speakerFilter,
+    setSpeakerFilter,
     error,
     audioError,
     nativeSampleRate,
@@ -72,9 +81,35 @@ export default function TranscribePage() {
   // starts with DEFAULT_TUNING. Read synchronously in the tap handler.
   const [tuning, setTuning] = useState<TuningSettings>(DEFAULT_TUNING);
 
+  const [isSpeakerPanelOpen, setIsSpeakerPanelOpen] = useState(false);
+
   const handleStart = () => {
+    // Otherwise it would pop up by itself with the next session's 2nd speaker.
+    setIsSpeakerPanelOpen(false);
     void start(audioQualityMode, tuning);
   };
+
+  // Manual speaker filter (hide a TV in the background): only a view on the
+  // full transcript, so it applies to older text too and can be undone.
+  // Memoized: the page re-renders ~10x/s for the mic level meter.
+  const visibleTranscript = useMemo(
+    () => applySpeakerFilter(transcript, speakerFilter),
+    [transcript, speakerFilter],
+  );
+  const speakers = useMemo(
+    () => listSpeakers(transcript, speakerFilter),
+    [transcript, speakerFilter],
+  );
+  const canPickSpeakers = speakers.length > 1;
+  const handleToggleSpeaker = useCallback(
+    (speakerId: string) =>
+      setSpeakerFilter(toggleSpeaker(speakerFilter, speakers, speakerId)),
+    [speakerFilter, speakers, setSpeakerFilter],
+  );
+  const handleShowAllSpeakers = useCallback(
+    () => setSpeakerFilter(null),
+    [setSpeakerFilter],
+  );
 
   const mainContainerRef = useRef<HTMLElement | null>(null);
   const prevScrollHeightRef = useRef<number>(0);
@@ -103,7 +138,7 @@ export default function TranscribePage() {
     }
 
     prevScrollHeightRef.current = container.scrollHeight;
-  }, [transcript]);
+  }, [visibleTranscript]);
 
   const isLowSignal = audioQualityMode === "low_bandwidth";
 
@@ -117,7 +152,31 @@ export default function TranscribePage() {
       className="ll-app fixed inset-0 overflow-hidden text-ink"
       data-signal={isLowSignal ? "low" : "ok"}
     >
-      <AppHeader onSignOut={() => void signOut()} />
+      <AppHeader
+        onSignOut={() => void signOut()}
+        speakerButton={
+          canPickSpeakers && (
+            <SpeakerButton
+              speakers={speakers}
+              isFiltered={speakerFilter !== null}
+              isHiddenTalking={
+                status === "recording" &&
+                isHiddenSpeakerTalking(transcript, speakerFilter)
+              }
+              isOpen={isSpeakerPanelOpen}
+              onClick={() => setIsSpeakerPanelOpen((prev) => !prev)}
+            />
+          )
+        }
+      />
+      {canPickSpeakers && isSpeakerPanelOpen && (
+        <SpeakerPanel
+          speakers={speakers}
+          isFiltered={speakerFilter !== null}
+          onToggle={handleToggleSpeaker}
+          onShowAll={handleShowAllSpeakers}
+        />
+      )}
 
       {isLowSignal && (
         <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+--spacing(14))] z-10 flex justify-center">
@@ -136,7 +195,11 @@ export default function TranscribePage() {
         ref={mainContainerRef}
         className="ll-feed flex h-full flex-col overflow-y-auto px-4 pt-[calc(var(--safe-top)+--spacing(25))] pb-[calc(var(--safe-bottom)+--spacing(57))]"
       >
-        <TranscriptView transcript={transcript} showSpeakerId />
+        <TranscriptView
+          transcript={visibleTranscript}
+          showSpeakerId
+          isFiltered={speakerFilter !== null}
+        />
       </main>
 
       <div className="glass absolute inset-x-3 bottom-(--dock-bottom) z-10 flex flex-col gap-2.5 rounded-(--dock-radius) p-4">

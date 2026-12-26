@@ -354,7 +354,7 @@ export default function TuningPanel({
           <Section title="Soniox">
             <Row
               label="Model"
-              hint="Výchozí je v6: novější, lepší přesnost a rozlišení mluvčích v dlouhých rozhovorech, ale text naskakuje později (v Arcu ~900 ms proti ~570 ms na v5, pomalejší je i na webu Sonioxu, jde o model). v5 je rychlejší, Soniox ho ale 1. 2. 2027 vypne, pak běží vždy v6."
+              hint="Výchozí je v6: novější, lepší přesnost a rozlišení mluvčích v dlouhých rozhovorech. v5 je tu jen pro srovnání, Soniox ho 1. 2. 2027 vypne a pak běží vždy v6."
             >
               <Choice
                 options={SONIOX_MODELS.map((model) => ({

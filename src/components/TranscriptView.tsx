@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { type TranscriptState } from "../lib/transcript";
+import { SPEAKER_BORDERS, type TranscriptState } from "../lib/transcript";
 import { cn } from "../lib/cn";
 import LivelifeMark from "./LivelifeMark";
 
@@ -7,19 +7,9 @@ interface TranscriptViewProps {
   transcript: TranscriptState;
   /** Test build only: show Soniox's raw speaker id inside the card. */
   showSpeakerId?: boolean;
+  /** Speaker filter is on: empty means "all hidden", not "nobody spoke yet". */
+  isFiltered?: boolean;
 }
-
-/**
- * Per-speaker card border, indexed by `Speaker.colorIndex` (cycles every 4
- * speakers, see `SPEAKER_COLORS`). Literal class names so Tailwind picks
- * them up.
- */
-const SPEAKER_BORDERS = [
-  "border-spk1-border",
-  "border-spk2-border",
-  "border-spk3-border",
-  "border-spk4-border",
-] as const;
 
 /**
  * Renders diarized transcript segments as full-width cards — one card per
@@ -35,6 +25,7 @@ const SPEAKER_BORDERS = [
 function TranscriptView({
   transcript,
   showSpeakerId = false,
+  isFiltered = false,
 }: TranscriptViewProps) {
   const segments = transcript.segments.filter(
     (segment) => segment.finalText || segment.nonFinalText,
@@ -45,7 +36,7 @@ function TranscriptView({
       <div className="m-auto flex flex-col items-center gap-3">
         <LivelifeMark className="h-17.5 w-24 text-brand-ink opacity-90" />
         <h2 className="mt-2 font-rounded text-empty-title text-ink">
-          Řekni něco
+          {isFiltered ? "Všichni jsou skrytí" : "Řekni něco"}
         </h2>
       </div>
     );

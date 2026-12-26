@@ -48,6 +48,14 @@
   --spk2-border: rgb(111 168 255 / 0.72);
   --spk3-border: rgb(182 156 255 / 0.72);
   --spk4-border: rgb(255 143 163 / 0.72);
+  /* 5-10 are not in the design; picked to be as far as possible from each
+     other and from 1-4 (perceptual distance) in both themes. */
+  --spk5-border: rgb(249 170 33 / 0.72);
+  --spk6-border: rgb(244 244 92 / 0.72);
+  --spk7-border: rgb(229 77 226 / 0.72);
+  --spk8-border: rgb(85 184 53 / 0.72);
+  --spk9-border: rgb(251 66 50 / 0.72);
+  --spk10-border: rgb(233 237 241 / 0.72);
   --glass-shadow:
     0 10px 36px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.12);
   /* Extra light-reflection layer on `glass`; the dark theme reads as
@@ -95,6 +103,12 @@
   --spk2-border: rgb(47 111 214 / 0.7);
   --spk3-border: rgb(123 92 224 / 0.7);
   --spk4-border: rgb(210 69 107 / 0.7);
+  --spk5-border: rgb(207 90 14 / 0.72);
+  --spk6-border: rgb(132 120 7 / 0.72);
+  --spk7-border: rgb(196 38 183 / 0.72);
+  --spk8-border: rgb(22 138 4 / 0.72);
+  --spk9-border: rgb(171 27 1 / 0.72);
+  --spk10-border: rgb(44 65 56 / 0.72);
   /* Thin dark outline (the white edge alone vanishes on the pale canvas),
      bright top rim and a faint bottom shade = the thickness of the glass. */
   --glass-shadow:

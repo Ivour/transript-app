@@ -14,15 +14,12 @@ import {
 } from "../audio/constants";
 
 /**
- * Soniox realtime models offered in the test panel. v6 (2026-11-03) has the
- * same API as v5 but measured ~900 ms "word -> text" in desktop Arc vs ~570 ms
- * on v5 (2026-11-16). v6 is also slower in Soniox's own web playground
- * (2026-11-19), so the delay is the model itself, not this app. v6 is the
- * default anyway (user's decision 2026-11-19, kept 2026-12-22: v6 promises
- * better accuracy/diarization); v5 stays selectable for comparison until it
- * is removed on 2027-02-01 (Soniox postponed it from 2026-12-15);
- * after that Soniox routes "stt-rt-v5" to v6 anyway, so this toggle stops
- * making a difference and should be removed.
+ * Soniox realtime models offered in the test panel, same API. v6 is the
+ * default (user's decision 2026-11-19: better accuracy/diarization). It used
+ * to be slower to first text (~900 ms vs ~570 ms on v5, 2026-11-16) but is at
+ * ~500 ms since 2026-12. v5 stays selectable for comparison until Soniox
+ * removes it on 2027-02-01; after that "stt-rt-v5" is routed to v6 anyway, so
+ * this toggle stops making a difference and should be removed.
  */
 export const SONIOX_MODELS = ["stt-rt-v5", "stt-rt-v6"] as const;
 export type SonioxModel = (typeof SONIOX_MODELS)[number];

@@ -77,6 +77,12 @@
   --color-spk2-border: var(--spk2-border);
   --color-spk3-border: var(--spk3-border);
   --color-spk4-border: var(--spk4-border);
+  --color-spk5-border: var(--spk5-border);
+  --color-spk6-border: var(--spk6-border);
+  --color-spk7-border: var(--spk7-border);
+  --color-spk8-border: var(--spk8-border);
+  --color-spk9-border: var(--spk9-border);
+  --color-spk10-border: var(--spk10-border);
 
   /* shadcn */
   --color-background: var(--background);

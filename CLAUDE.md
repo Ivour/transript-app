@@ -46,7 +46,15 @@ Uživatel je React vývojář (medior), **audio a zpracování signálu nezná**
 ## Rozhodnutí uživatele (neměnit bez dotazu)
 
 - **Staré finální tokeny se záměrně zahazují** (`MAX_FINAL_TOKENS` v
-  `useSonioxTranscription.ts`) — čte se jen konec přepisu. Není to bug.
+  `lib/transcript.ts`) — čte se jen konec přepisu. Není to bug.
+- **Filtr mluvčích** (od 2026-12-26): zapíná se jen občas, proto je to jedno
+  tlačítko v hlavičce („Všichni“ / „2/7“), které otevře seznam; stálý řádek
+  štítků v docku se zamítl. Výchozí stav je bez filtru. Když je někdo skrytý,
+  každé nové ID ze Sonioxu se skryje samo (televize má víc hlasů). Cena:
+  člověk, který dostane nové ID, zmizí, dokud ho uživatel v seznamu nezapne;
+  upozornění na nový hlas se odstranilo jako zbytečné. Oranžová tečka na
+  tlačítku znamená, že právě mluví někdo skrytý. Filtr se nikam
+  neukládá a každý Start ho vynuluje (Soniox čísluje znovu od 1).
 - **16 kHz mono `pcm_s16le` stačí.** Nezvyšovat vzorkování ani bitrate,
   spotřeba dat je už teď dost vysoká. Režim slabého signálu = 8 kHz μ-law.
 - **Žádný auto-reconnect.** Při pádu spojení se session ukončí chybou.
@@ -142,7 +150,7 @@ s falešnými časovači.
 Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
 (`AudioContext` → `AudioWorkletNode`) a souběžně klíč z
 `useSonioxKeyPrefetch` → WebSocket → tokeny → `rebuildTranscriptState` →
-`TranscriptView`.
+`applySpeakerFilter` → `TranscriptView`.
 
 - **Žádný `MediaRecorder`** (na iOS jen mp4/AAC s velkým bufferem).
 - **`AudioContext` se musí vytvořit synchronně v handleru tapu**, před
@@ -154,8 +162,8 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
   `status`, nevyhazuje) a vrací `Promise<boolean>` (`true` = mikrofon běží).
   `useSonioxTranscription.start` podle toho po selhání mikrofonu zavře
   WebSocket, který se otevírá souběžně (Soniox účtuje celý otevřený stream).
-  Chybu mikrofonu ukazuje UI z `audioError`. Ověřeno na iPhonu 2026-10-10
-  (viz `VYLEPSENI.md`, bod 10); zavření socketu samo uživatel přímo
+  Chybu mikrofonu ukazuje UI z `audioError`. Ověřeno na iPhonu 2026-10-10;
+  zavření socketu samo uživatel přímo
   nepozoroval, vyplývá z kódu a z chování aplikace.
 - Worklet je **čisté JS v `public/`** (Vite ho vydává beze změny) a nemůže
   importovat ze `src/`. Konstanty noise gate v něm zrcadlí
@@ -199,14 +207,12 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
 ## Soniox session
 
 - Model je přepínač v ladicím panelu (`model` v `DEFAULT_TUNING`,
-  `SONIOX_MODELS` v `lib/tuning.ts`), **výchozí `stt-rt-v6`**. `stt-rt-v6`
-  (vyšel 2026-11-03, stejné API) měl v Arcu „slovo → text“ ~900 ms proti
-  ~570 ms na v5 (2026-11-16). Pomalejší je i na webu Sonioxu (playground,
-  2026-11-19), takže jde o model a v appce se to opravit nedá. Výchozí je
-  přesto v6 (rozhodl uživatel 2026-11-19 kvůli lepší přesnosti a diarizaci;
-  potvrdil 2026-12-22, i když v5 poběží déle); v5 jde do vypnutí zapnout pro
-  srovnání. v5 Soniox vypne 2027-02-01 (posunuto z 2026-12-15) a požadavky na něj přesměruje na v6;
-  pak přepínač nic nemění a je třeba ho odstranit (`VYLEPSENI.md`, bod 14).
+  `SONIOX_MODELS` v `lib/tuning.ts`), **výchozí `stt-rt-v6`**
+  (rozhodl uživatel 2026-11-19 kvůli lepší přesnosti a diarizaci). V listopadu
+  byl v „slovo → text“ pomalejší než v5 (~900 proti ~570 ms), od prosince 2026
+  má ~500 ms, takže ten kompromis odpadl. v5 jde zapnout pro srovnání, dokud ho
+  Soniox 2027-02-01 nevypne; pak požadavky přesměruje na v6, přepínač nic
+  nemění a je třeba ho odstranit.
   `language_hints: ["cs"]` (striktně podle přepínače, výchozí zap),
   `enable_speaker_diarization` vždy. v6 píše
   ceny a kódy tak, jak zazní (slovy, bez doplněných pomlček).
@@ -231,13 +237,23 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
   parametry jsou jen pro některé modely a jiné je mohou odmítnout chybou 400.
   Nové modely a data vypnutí starých jsou na `https://docs.soniox.com/stt/models`.
 - Diarizace v UI: barva (a štítek „Mluvčí N“) se přiděluje jednou za session
-  (`SpeakerRegistry` v `useSonioxTranscription.ts`), ořez tokenů ji nemění.
-  Nové ID dostane nejdéle nepoužitou ze 4 barev (LRU), aby páté ID (hluk,
-  vedlejší stůl) nepřebralo barvu aktivního člověka. Dřív se barvy počítaly
+  (`SpeakerRegistry` v `lib/transcript.ts`), ořez tokenů ji nemění.
+  Barev je 10 (`SPEAKER_BORDERS`, rozhodl uživatel 2026-12-26). Nové ID
+  dostane nejdéle nepoužitou (LRU), aby jedenácté ID (hluk, vedlejší stůl)
+  nepřebralo barvu aktivního člověka. Dřív se barvy počítaly
   jen z tokenů v okně a při ořezu se přeházely; v hospodě (2026-10-10) to
   vypadalo, jako by diarizace po čase přestala fungovat. Bublina je souvislý
   běh tokenů stejného mluvčího. Jeden špatně označený token tedy rozdělí
   bublinu.
+- **Filtr mluvčích je jen pohled na přepis**, Soniox mluvčího vyloučit neumí
+  (žádný parametr, ID nejsou zaručeně stálá, max. 15 na session; dokumentace
+  2026-12-26). Tokeny skrytých se nezahazují, proto skrytí platí i zpětně a
+  jde vrátit. Logika je v `lib/transcript.ts` (`applySpeakerFilter`,
+  `listSpeakers`, `toggleSpeaker`; jen typové importy, jde testovat v
+  Node), UI v `SpeakerPicker`. `SpeakerFilter` je jen množina zapnutých ID
+  (`null` = všichni). Limit 600 tokenů platí zvlášť pro viditelné a zvlášť pro
+  skryté, aby televize nevytlačila text lidí. Skrytí mluvčí se dál účtují a
+  počítají do měření latence.
 - Stop (`stop()`) pošle `finalize` a po 300 ms zavře socket bez čekání na
   `finished`. Může se tím ztratit konec poslední věty. **Uživatel to
   neřeší** (na posledních větách nezáleží), důležité je jen, aby se session
@@ -256,46 +272,41 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
   jako zpráva. Funguje jen s dočasnými klíči ve formátu `snx_temp_…` (starší
   `temp:` formát jen v hlavičce `Authorization`, kterou prohlížeč nenastaví).
 
-## Otevřené úkoly (stav k 2026-12-22)
+## Otevřené úkoly (stav k 2026-12-26)
 
-Podrobnosti, zdůvodnění a výsledky měření jsou ve `VYLEPSENI.md`.
+Podrobnosti, postup zkoušek a výsledky měření jsou ve `VYLEPSENI.md`.
 
-1. **Klíč Sonioxu v protokolu WebSocketu** — kód hotový, se skutečným
-   klíčem funguje na localhostu (Vivaldi, 2026-12-22). Zbývá nasadit před
-   **15. 1. 2027** a vyzkoušet na iPhonu
-   (`VYLEPSENI.md`, bod 8).
-2. **Měření v hluku / s Rode** (situace E) a podle přepisu rozhodnout o
-   potlačení šumu, ozvěny a automatické hlasitosti (`VYLEPSENI.md`, bod 7).
-3. Zavírání WebSocketu je odzkoušené na iPhonu (Nepovolit, Stop hned po
-   Startu, Stop a ihned Start; 2026-10-10). Zbývá známá drobnost: Stop
-   uprostřed promptu může po povolení ukázat zbytečnou chybu mikrofonu.
-4. Návrh commitu pro uživatele: `fix: close Soniox socket when mic fails or
-   Stop beats Start`.
-5. **EU server (2026-10-12):** po nasazení změřit „slovo → text“ v panelu
-   stejným textem proti 610 / 672 ms (`VYLEPSENI.md`, bod 13).
+1. **Nasadit před 15. 1. 2027** (klíč Sonioxu v protokolu WebSocketu; na
+   localhostu funguje).
+2. **Zkouška na iPhonu** podle seznamu ve `VYLEPSENI.md`: klíč a EU server,
+   „slovo → text“ na v6, rozlišení mluvčích naživo, výběr mluvčích s televizí,
+   baterie.
+3. **Slité hlasy:** ve Vivaldi na Macu Soniox 2026-12-26 občas sloučil muže a
+   ženu pod jedno ID. Aplikace ID jen zobrazuje (ověřeno), rozhodne iPhone.
+4. **Měření v hluku / s Rode** a podle přepisu rozhodnout o potlačení šumu,
+   ozvěny a automatické hlasitosti.
+5. **Po 2027-02-01 odstranit přepínač modelu** (v5 se vypne).
+6. Známá drobnost: Stop uprostřed promptu na mikrofon může po povolení ukázat
+   zbytečnou chybu mikrofonu.
 
-## Naměřená latence (test build, 2026-10)
+## Naměřená latence
 
-Wi‑Fi, klidná místnost, čtení textu, výchozí nastavení. Podrobnosti a celá
-tabulka jsou ve `VYLEPSENI.md`.
+Celé tabulky jsou ve `VYLEPSENI.md`.
 
-- **První text: ~610 ms (p90 ~670 ms), „zčernání“ ~4,7 s (p90 ~5,1 s), záseky
-  0.** 5G data jsou o ~70 ms pomalejší. Dlouhá session se nezhoršuje.
-- Odhad složení 610 ms (US server): naše aplikace ~50–70 ms (vč. čekání na
-  doplnění chunku), síť k serveru a zpět ~125 ms (změřeno 2026-10-12),
-  zbytek (~400 ms) rozpoznávání u Sonioxu. Aplikace do latence přidává málo,
-  **v audio pipeline ani v Reactu není co zrychlit**. Rozhodovat podle
-  dalších čísel z panelu, ne podle dojmu. EU server by měl ubrat ~75 ms
-  (očekávání ~535 ms), neověřeno.
+- **Teď (v6, EU server, Vivaldi na Macu, 2026-12-26): „slovo → text“ ~500 ms**,
+  odečetl uživatel z panelu. V listopadu měl v6 ~900 ms; zrychlení je nejspíš na
+  straně Sonioxu. Na iPhonu zatím nezměřeno.
+- iPhone, říjen 2026 (v5, US server): první text ~610 ms (p90 ~670 ms),
+  „zčernání“ ~4,7 s (p90 ~5,1 s), záseky 0. 5G přidá ~70 ms, dlouhá session se
+  nezhoršuje.
+- Podíl naší aplikace je odhadem ~50–70 ms, zbytek je síť (EU ~50 ms, US
+  ~125 ms) a model. **V audio pipeline ani v Reactu není co zrychlit.**
+  Rozhodovat podle čísel z panelu, ne podle dojmu.
 - Benchmark Sonioxu (soniox.com/benchmarks, ~260 ms) měří něco jiného: konec
-  promluvy → **finální** text v hlasovém agentovi, kde lokální VAD po 200 ms
-  ticha pošle `finalize`. Pro nás to je zamítnutý ruční `finalize` a
-  uprostřed souvislé řeči by nepomohl.
-- Velikost chunku nic nezlepšila (20 ms a 100 ms vyšlo o 60–70 ms *hůř* než
-  60 ms, nejspíš šum měření) → nechat 60 ms.
-- Čísla v panelu: „Soniox zaostává“ je podezřele nízké (nestavět na něm);
-  „slovo → finál“ potřebuje víc měření (v některých bězích je `n` pod 10).
-- Chybí měření v hluku a s Rode (situace E).
+  promluvy → **finální** text s ručním `finalize`, který je u nás zamítnutý.
+- Velikost chunku nic nezlepšila → nechat 60 ms.
+- „Soniox zaostává“ v panelu je podezřele nízké (nestavět na něm); „slovo →
+  finál“ potřebuje víc měření.
 
 ## Konvence
 

@@ -17,10 +17,12 @@ import {
 
 import {
   INITIAL_TRANSCRIPT_STATE,
-  SPEAKER_COLORS,
-  type TranscriptSegment,
+  createSpeakerRegistry,
+  pruneFinalTokens,
+  rebuildTranscriptState,
+  type SpeakerFilter,
+  type SpeakerRegistry,
   type TranscriptState,
-  type Speaker,
 } from "../lib/transcript";
 import {
   AUDIO_QUALITY_FORMAT,
@@ -37,18 +39,6 @@ import {
 import type { AudioCaptureError, AudioCaptureStatus } from "../audio/types";
 
 
-/**
- * Caps how many final tokens we keep in memory/rebuild on each message.
- * Without this, a long (10-30+ min) session would make `rebuildTranscriptState`
- * reprocess an ever-growing array on every WebSocket message, causing
- * progressively worse latency/battery drain on mobile. Older tokens beyond
- * this window are dropped — per product decision, only recent transcript
- * context matters, nothing is persisted anyway (see .clinerules section 6).
- * ~600 tokens covers several minutes of continuous speech.
- */
-const MAX_FINAL_TOKENS = 600;
-
-
 export type TranscriptionStatus =
   | "idle"
   | "connecting"
@@ -58,7 +48,11 @@ export type TranscriptionStatus =
 
 interface UseSonioxTranscriptionResult {
   status: TranscriptionStatus;
+  /** Everybody Soniox heard, regardless of `speakerFilter`. */
   transcript: TranscriptState;
+  /** Manual speaker filter, `null` = everybody. Reset by every Start. */
+  speakerFilter: SpeakerFilter;
+  setSpeakerFilter: (filter: SpeakerFilter) => void;
   error: string | null;
   audioError: AudioCaptureError | null;
   /** Native mic sample rate (Hz) while recording — diagnostics only. */
@@ -83,117 +77,6 @@ interface UseSonioxTranscriptionResult {
   micLevelDb: number;
   /** Live-updates the noise gate ("sensitivity") — 0 = off, 1 = aggressive. */
   setNoiseGateAmount: (amount: number) => void;
-}
-
-
-/**
- * Session-long speaker -> color assignment. Must outlive the token window:
- * `MAX_FINAL_TOKENS` drops old tokens, and deriving colors from "first
- * appearance among kept tokens" (the old approach) re-shuffled every color
- * whenever the oldest speaker fell out of the window. With >4 ids (noisy pub:
- * neighbours/noise get ids 3, 4, 5...) the 4 colors also cycled, so two
- * active people ended up with the same border and looked like one bubble.
- */
-interface SpeakerRegistry {
-  speakers: Record<string, Speaker>;
-  /** Per color: latest token end (audio ms) seen in that color, -Infinity = never used. */
-  colorLastUsedMs: number[];
-}
-
-function createSpeakerRegistry(): SpeakerRegistry {
-  return {
-    speakers: {},
-    colorLastUsedMs: SPEAKER_COLORS.map(() => Number.NEGATIVE_INFINITY),
-  };
-}
-
-/**
- * Least-recently-used color: the first 4 speakers get colors 1-4 in order;
- * a 5th id takes the color of whoever has been silent the longest instead of
- * blindly colliding with an active speaker (`index % 4`).
- */
-function pickLeastRecentlyUsedColor(registry: SpeakerRegistry): number {
-  let best = 0;
-  for (let i = 1; i < registry.colorLastUsedMs.length; i++) {
-    if (registry.colorLastUsedMs[i] < registry.colorLastUsedMs[best]) {
-      best = i;
-    }
-  }
-  return best;
-}
-
-/**
- * Rebuilds the TranscriptState from all cumulative final tokens and the latest non-final tokens.
- * Since Soniox guarantees final tokens are sent stream-once and non-final tokens are the active tail,
- * sorting them chronologically and partitioning into speaker-consecutive segments fully resolves out-of-order
- * finalization/segment duplication issues.
- *
- * Mutates `registry` (assigns colors to new speaker ids, tracks color usage),
- * so call it outside a state updater — StrictMode runs updaters twice.
- */
-function rebuildTranscriptState(
-  finalTokens: SonioxToken[],
-  nonFinalTokens: SonioxToken[],
-  registry: SpeakerRegistry,
-): TranscriptState {
-  const combined = [...finalTokens, ...nonFinalTokens];
-
-  combined.sort((a, b) => {
-    const startA = a.start_ms ?? 0;
-    const startB = b.start_ms ?? 0;
-    if (startA !== startB) {
-      return startA - startB;
-    }
-    const endA = a.end_ms ?? 0;
-    const endB = b.end_ms ?? 0;
-    return endA - endB;
-  });
-
-  const segments: TranscriptSegment[] = [];
-  const { speakers, colorLastUsedMs } = registry;
-
-  for (let tokenIndex = 0; tokenIndex < combined.length; tokenIndex++) {
-    const token = combined[tokenIndex];
-    const speakerId = token.speaker ?? null;
-
-    if (speakerId) {
-      let speaker = speakers[speakerId];
-      if (!speaker) {
-        speaker = {
-          id: speakerId,
-          label: `Mluvčí ${Object.keys(speakers).length + 1}`,
-          colorIndex: pickLeastRecentlyUsedColor(registry),
-        };
-        speakers[speakerId] = speaker;
-      }
-      const tokenEndMs = token.end_ms ?? token.start_ms ?? 0;
-      if (tokenEndMs > colorLastUsedMs[speaker.colorIndex]) {
-        colorLastUsedMs[speaker.colorIndex] = tokenEndMs;
-      }
-    }
-
-    let lastSegment = segments[segments.length - 1];
-
-    if (!lastSegment || lastSegment.speakerId !== speakerId) {
-      const segmentId = `${speakerId ?? "unknown"}-${token.start_ms ?? `idx-${tokenIndex}`}`;
-      lastSegment = {
-        id: segmentId,
-        speakerId,
-        finalText: "",
-        nonFinalText: "",
-      };
-      segments.push(lastSegment);
-    }
-
-    if (token.is_final) {
-      lastSegment.finalText += token.text;
-    } else {
-      lastSegment.nonFinalText += token.text;
-    }
-  }
-
-  // Copy: the registry keeps mutating, rendered state must not.
-  return { segments, speakers: { ...speakers } };
 }
 
 
@@ -225,6 +108,16 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
   const socketRef = useRef<WebSocket | null>(null);
   const finalTokensRef = useRef<SonioxToken[]>([]);
   const speakerRegistryRef = useRef<SpeakerRegistry>(createSpeakerRegistry());
+
+  // State for rendering, ref for `onmessage` (its closure is as old as the
+  // tap on Start). Always written together, here.
+  const [speakerFilter, setSpeakerFilterState] = useState<SpeakerFilter>(null);
+  const speakerFilterRef = useRef<SpeakerFilter>(null);
+  const setSpeakerFilter = useCallback((filter: SpeakerFilter) => {
+    speakerFilterRef.current = filter;
+    setSpeakerFilterState(filter);
+  }, []);
+
   const keepAliveIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const stopTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startTimeRef = useRef<number | null>(null);
@@ -443,6 +336,8 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
     setTranscript(INITIAL_TRANSCRIPT_STATE);
     finalTokensRef.current = [];
     speakerRegistryRef.current = createSpeakerRegistry();
+    // Soniox numbers speakers from 1 again: the old ids mean other people now.
+    setSpeakerFilter(null);
     setStatus("connecting");
 
     // Fresh measurement per session; the clock starts at the tap.
@@ -563,13 +458,12 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
         const nonFinalTokens = tokens.filter((t) => !t.is_final);
 
         if (newFinalTokens.length > 0) {
-          const updated = [...finalTokensRef.current, ...newFinalTokens];
           // Prune oldest final tokens beyond the cap so rebuildTranscriptState
           // keeps operating on a bounded array regardless of session length.
-          finalTokensRef.current =
-            updated.length > MAX_FINAL_TOKENS
-              ? updated.slice(updated.length - MAX_FINAL_TOKENS)
-              : updated;
+          finalTokensRef.current = pruneFinalTokens(
+            [...finalTokensRef.current, ...newFinalTokens],
+            speakerFilterRef.current,
+          );
         }
 
 
@@ -615,7 +509,7 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
       setError((err as Error).message);
       setStatus("error");
     }
-  }, [startCapture, stopCapture, closeSocket, handleUnexpectedTermination, takeKey]);
+  }, [startCapture, stopCapture, closeSocket, handleUnexpectedTermination, takeKey, setSpeakerFilter]);
 
 
 
@@ -634,6 +528,8 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
   return {
     status: combinedStatus,
     transcript,
+    speakerFilter,
+    setSpeakerFilter,
     error,
     audioError: audioCapture.error,
     nativeSampleRate: audioCapture.nativeSampleRate,
