@@ -32,6 +32,9 @@ export const SONIOX_AUDIO_FORMAT = "pcm_s16le" as const;
 export const SONIOX_SAMPLE_RATE = 16_000;
 export const SONIOX_NUM_CHANNELS = 1;
 
+/** The only model the app uses, deliberately not configurable (user's decision). */
+export const SONIOX_MODEL = "stt-rt-v6";
+
 /** Language hint(s) for the realtime model — Czech only for this app. */
 export const SONIOX_LANGUAGE_HINTS = ["cs"] as const;
 

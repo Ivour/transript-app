@@ -6,6 +6,7 @@ import { supabase } from "../lib/supabase";
 import {
   SONIOX_API_KEY_PROTOCOL,
   SONIOX_LANGUAGE_HINTS,
+  SONIOX_MODEL,
   SONIOX_NUM_CHANNELS,
   SONIOX_SESSION_EXPIRED_ERROR_TYPE,
   SONIOX_WEBSOCKET_URL,
@@ -380,8 +381,7 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
 
       socket.onopen = () => {
         const config: SonioxSessionConfig = {
-          // Model is a tuning toggle (v5 vs v6), see SONIOX_MODELS in lib/tuning.ts.
-          model: tuning.model,
+          model: SONIOX_MODEL,
           audio_format: AUDIO_QUALITY_FORMAT[audioQualityMode],
           sample_rate: AUDIO_QUALITY_SAMPLE_RATE[audioQualityMode],
           num_channels: SONIOX_NUM_CHANNELS,

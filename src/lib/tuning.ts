@@ -13,20 +13,7 @@ import {
   MIC_NOISE_SUPPRESSION,
 } from "../audio/constants";
 
-/**
- * Soniox realtime models offered in the test panel, same API. v6 is the
- * default (user's decision 2026-11-19: better accuracy/diarization). It used
- * to be slower to first text (~900 ms vs ~570 ms on v5, 2026-11-16) but is at
- * ~500 ms since 2026-12. v5 stays selectable for comparison until Soniox
- * removes it on 2027-02-01; after that "stt-rt-v5" is routed to v6 anyway, so
- * this toggle stops making a difference and should be removed.
- */
-export const SONIOX_MODELS = ["stt-rt-v5", "stt-rt-v6"] as const;
-export type SonioxModel = (typeof SONIOX_MODELS)[number];
-
 export interface TuningSettings {
-  /** Soniox model, the only server-side lever on time to first text. */
-  model: SonioxModel;
   /**
    * Soniox endpoint detection makes non-final text turn final sooner, but
    * Soniox documents that forcing early finalization reduces diarization
@@ -76,7 +63,6 @@ export interface TuningSettings {
  * - echo/noise processing and AGC off: see MIC_* constants.
  */
 export const DEFAULT_TUNING: TuningSettings = {
-  model: "stt-rt-v6",
   endpointDetection: false,
   endpointDelayMs: 2000,
   endpointSensitivity: -0.5,

@@ -8,9 +8,9 @@ změnou ověř v dokumentaci.
 
 | Co | Stav |
 |---|---|
-| Rychlost prvního textu (`stt-rt-v6`) | **~500 ms** (2026-12-26), v listopadu ~900 ms |
+| Rychlost prvního textu (`stt-rt-v6`) | **~500 ms na iPhonu** (2026-12-26), předtím ~900 ms |
 | Klíč Sonioxu v protokolu WebSocketu | funguje na localhostu, **nasadit před 15. 1. 2027** |
-| EU server Sonioxu | funguje na localhostu, na iPhonu nezměřeno |
+| EU server Sonioxu | hotovo, nasazeno, na iPhonu běží |
 | Výběr mluvčích, 10 barev | hotovo, na iPhonu nevyzkoušeno |
 | Zavírání WebSocketu (kredit) | hotovo, na iPhonu odzkoušeno 2026-10-10 |
 | Měření v hluku a s Rode | chybí |
@@ -20,10 +20,9 @@ změnou ověř v dokumentaci.
 Vše najednou po nasazení, výchozí nastavení (čerstvě načtená stránka).
 
 **Základ**
-1. Start → text → Stop. Ověří klíč v protokolu WebSocketu i EU server. V Soniox
-   Console má být využití v EU projektu.
+1. Start → text → Stop. Ověří klíč v protokolu WebSocketu.
 2. „Slovo → text“ v panelu, stejný čtený text ~1 minutu (viz Jak měřit).
-   Srovnání: ~500 ms teď na Macu, 610 / 672 ms v říjnu na iPhonu (v5, US server).
+   Má zůstat kolem 500 ms jako v dosavadní nasazené verzi.
 
 **Rozlišení mluvčích**
 
@@ -53,8 +52,6 @@ Vše najednou po nasazení, výchozí nastavení (čerstvě načtená stránka).
 
 ## Další otevřené věci
 
-- **Po 2027-02-01 odstranit přepínač modelu** (`SONIOX_MODELS`, `model` v
-  `DEFAULT_TUNING`). Soniox v5 vypne a požadavky pošle na v6.
 - **Hluk a Rode.** Podle přepisu a mluvčích (ne podle čísel) rozhodnout o
   potlačení šumu, ozvěny a automatické hlasitosti. Ta je od 2026-10-11 vypnutá;
   ověřit, jestli se neztrácí slova tiššího vzdálenějšího člověka.
@@ -77,31 +74,30 @@ parametr pro počet mluvčích ani podobnost hlasů). Jak zjistit příčinu:
 1. Obnovit stránku, aby platilo výchozí nastavení. Slabý signál, posuvník
    citlivosti a potlačení šumu nebo ozvěny můžou hlasy zkreslit.
 2. DevTools → Network → WS → Messages: `"speaker"` u slov obou lidí.
-3. Stejnou ukázku pustit na v6, na v5 a na webu Sonioxu. Když se slijí všude, je
-   to modelem.
+3. Stejnou ukázku pustit na webu Sonioxu. Když se slijí i tam, je to modelem.
 
 Hlasy z reproduktoru si můžou být podobnější než naživo, rozhoduje rozhovor
 naživo na iPhonu. Pomoct může i Stop a nový Start.
 
 ## Měření
 
-### Model: v5 a v6
+### Model `stt-rt-v6`
 
-| Kdy | Kde | v5 | v6 |
-|---|---|---|---|
-| 2026-11-16 | Arc na Macu | ~570 ms | ~900 ms |
-| 2026-12-26 | Vivaldi na Macu, localhost | neměřeno | **~500 ms** |
+| Kdy | Kde | slovo → text |
+|---|---|---|
+| 2026-11-16 | Arc na Macu | ~900 ms |
+| do prosince 2026 | iPhone, nasazená verze | ~900 ms |
+| 2026-12-26 | iPhone, stejná nasazená verze | **~500 ms** |
 
-V listopadu byl v6 pomalejší i na webu Sonioxu, takže to nebylo aplikací.
-Zrychlení je nejspíš také na jejich straně: zpracování zvuku se v aplikaci mezi
-měřeními neměnilo. Prosincové číslo je odečtené uživatelem z panelu, bez p90 a v
-jiném prohlížeči; přesné srovnání s v5 by chtělo oba modely po sobě na stejném
-textu.
+**Zrychlil Soniox:** číslo spadlo v prosinci bez nasazení nové verze. S EU
+serverem to nesouvisí, ten běžel už u ~900 ms. Číslo odečetl uživatel z panelu,
+p90 není zapsané. Kdyby se zase zhoršilo, nejdřív se
+podívat, jestli se mezitím něco nasadilo; když ne, je to opět u nich.
 
 Žádný parametr Sonioxu dobu do prvního textu nezkracuje (dokumentace prošlá
 2026-11-16 a 2026-12-22).
 
-### iPhone, říjen 2026 (v5, US server)
+### iPhone, říjen 2026 (starší model, US server)
 
 Klidná místnost, stejný čtený text, jeden běh na řádek, `n` = počet měření.
 
@@ -124,7 +120,7 @@ Klidná místnost, stejný čtený text, jeden běh na řádek, `n` = počet mě
 
 ### Odpověď serveru Sonioxu z Prahy (2026-10-12)
 
-US ~125 ms, EU ~50 ms (neplatný klíč, 6 pokusů na server). EU by tedy měl ubrat
+US ~125 ms, EU ~50 ms (neplatný klíč, 6 pokusů na server). EU tedy ubírá
 ~75 ms. Benchmark na webu Sonioxu (~260 ms) měří jinou situaci: konec promluvy →
 finální text s ručním `finalize`.
 

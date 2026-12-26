@@ -8,7 +8,6 @@ import {
   ENDPOINT_DELAY_MAX_MS,
   ENDPOINT_DELAY_MIN_MS,
   DEFAULT_TUNING,
-  SONIOX_MODELS,
   type TuningSettings,
 } from "../lib/tuning";
 import type { LatencySnapshot, LatencySummary } from "../lib/latencyStats";
@@ -189,7 +188,6 @@ export default function TuningPanel({
     .some((key) => tuning[key] !== DEFAULT_TUNING[key]);
 
   const summary = [
-    tuning.model.replace("stt-rt-", ""),
     tuning.strictLanguageHints ? null : "čeština nestriktně",
     `konec promluvy ${tuning.endpointDetection ? "zap" : "vyp"}`,
     `ozvěna ${onOff(tuning.echoCancellation)}`,
@@ -352,21 +350,6 @@ export default function TuningPanel({
           </Section>
 
           <Section title="Soniox">
-            <Row
-              label="Model"
-              hint="Výchozí je v6: novější, lepší přesnost a rozlišení mluvčích v dlouhých rozhovorech. v5 je tu jen pro srovnání, Soniox ho 1. 2. 2027 vypne a pak běží vždy v6."
-            >
-              <Choice
-                options={SONIOX_MODELS.map((model) => ({
-                  value: model,
-                  label: model.replace("stt-rt-", ""),
-                }))}
-                value={tuning.model}
-                onChange={(next) => update({ model: next })}
-                disabled={locked}
-              />
-            </Row>
-
             <Row
               label="Jen čeština (striktně)"
               hint="Soniox píše jen česky, čeština je tak přesnější. Vypni, když se v rozhovoru mluví i anglicky: cizí věty se pak napíšou v původním jazyce, ale nezřetelná čeština se občas může splést s jiným jazykem."

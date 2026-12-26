@@ -64,8 +64,10 @@ Uživatel je React vývojář (medior), **audio a zpracování signálu nezná**
   (`api.eu.soniox.com` v `soniox-token`) a WebSocket
   (`stt-rt.eu.soniox.com` v `lib/soniox.ts`) musí být ze stejného regionu,
   jinak 401. Důvod: odpověď serveru na neplatný klíč z Prahy US ~125 ms, EU
-  ~50 ms (dřívější měření vidělo jen hranu Cloudflare). Čeká na ověření
-  latence na iPhonu.
+  ~50 ms (dřívější měření vidělo jen hranu Cloudflare). Nasazeno, na iPhonu
+  běží (potvrdil uživatel 2026-12-26).
+- **Model je napořád `stt-rt-v6`** (rozhodl uživatel 2026-12-26): konstanta
+  `SONIOX_MODEL` v `lib/soniox.ts`, bez přepínače a bez jiného modelu.
 - **Detekce konce promluvy zůstává vypnutá** a ruční/periodický `finalize` se
   nepřidává (zhoršují diarizaci, s kterou je uživatel spokojený).
 - **Dohrání konce poslední věty při Stopu se neřeší** (čekání na `finished`).
@@ -206,19 +208,13 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
 
 ## Soniox session
 
-- Model je přepínač v ladicím panelu (`model` v `DEFAULT_TUNING`,
-  `SONIOX_MODELS` v `lib/tuning.ts`), **výchozí `stt-rt-v6`**
-  (rozhodl uživatel 2026-11-19 kvůli lepší přesnosti a diarizaci). V listopadu
-  byl v „slovo → text“ pomalejší než v5 (~900 proti ~570 ms), od prosince 2026
-  má ~500 ms, takže ten kompromis odpadl. v5 jde zapnout pro srovnání, dokud ho
-  Soniox 2027-02-01 nevypne; pak požadavky přesměruje na v6, přepínač nic
-  nemění a je třeba ho odstranit.
+- Model je `stt-rt-v6` (`SONIOX_MODEL` v `lib/soniox.ts`), viz rozhodnutí výše.
   `language_hints: ["cs"]` (striktně podle přepínače, výchozí zap),
   `enable_speaker_diarization` vždy. v6 píše
   ceny a kódy tak, jak zazní (slovy, bez doplněných pomlček).
 - **Žádný parametr Sonioxu nezkracuje dobu do prvního (nefinálního) textu**
   (dokumentace prošlá 2026-11-16). Laditelné je jen „zčernání“ (`endpoint_*`,
-  `finalize`). Jedinou pákou na straně Sonioxu je model.
+  `finalize`).
 - **Detekce konce promluvy** (`endpointDetection` v `DEFAULT_TUNING`,
   `lib/tuning.ts`) zrychluje „zčernání“ textu, ale podle dokumentace snižuje
   přesnost diarizace: stejný člověk dostával v další větě nového mluvčího.
@@ -226,7 +222,7 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
   použije `max_endpoint_delay_ms` 2000, `endpoint_sensitivity` −0,5).
   Ostatní Soniox parametry diarizace nemá, počet mluvčích ani práh
   podobnosti hlasů se nastavit nedá. Token `<end>` se filtruje. `endpoint_sensitivity` a
-  `endpoint_latency_adjustment_level` umí jen v5 a v6; záporná citlivost se
+  `endpoint_latency_adjustment_level` v6 umí; záporná citlivost se
   nedoporučuje, když je úroveň > 0 (nastavení se pak vzájemně ruší).
   Změřeno (2026-10): zapnutá detekce nezrychlila ani první text (611 vs
   610 ms), ani „zčernání“ souvislé řeči jednoho mluvčího (4,7 s v obou
@@ -278,25 +274,23 @@ Podrobnosti, postup zkoušek a výsledky měření jsou ve `VYLEPSENI.md`.
 
 1. **Nasadit před 15. 1. 2027** (klíč Sonioxu v protokolu WebSocketu; na
    localhostu funguje).
-2. **Zkouška na iPhonu** podle seznamu ve `VYLEPSENI.md`: klíč a EU server,
-   „slovo → text“ na v6, rozlišení mluvčích naživo, výběr mluvčích s televizí,
-   baterie.
+2. **Zkouška na iPhonu** podle seznamu ve `VYLEPSENI.md`: klíč, rozlišení
+   mluvčích naživo, výběr mluvčích s televizí, baterie.
 3. **Slité hlasy:** ve Vivaldi na Macu Soniox 2026-12-26 občas sloučil muže a
    ženu pod jedno ID. Aplikace ID jen zobrazuje (ověřeno), rozhodne iPhone.
 4. **Měření v hluku / s Rode** a podle přepisu rozhodnout o potlačení šumu,
    ozvěny a automatické hlasitosti.
-5. **Po 2027-02-01 odstranit přepínač modelu** (v5 se vypne).
-6. Známá drobnost: Stop uprostřed promptu na mikrofon může po povolení ukázat
+5. Známá drobnost: Stop uprostřed promptu na mikrofon může po povolení ukázat
    zbytečnou chybu mikrofonu.
 
 ## Naměřená latence
 
 Celé tabulky jsou ve `VYLEPSENI.md`.
 
-- **Teď (v6, EU server, Vivaldi na Macu, 2026-12-26): „slovo → text“ ~500 ms**,
-  odečetl uživatel z panelu. V listopadu měl v6 ~900 ms; zrychlení je nejspíš na
-  straně Sonioxu. Na iPhonu zatím nezměřeno.
-- iPhone, říjen 2026 (v5, US server): první text ~610 ms (p90 ~670 ms),
+- **Teď (v6, iPhone, nasazená verze, 2026-12-26): „slovo → text“ ~500 ms.**
+  Předtím ~900 ms. Zlepšilo se to v prosinci samo, bez nasazení nové verze,
+  takže zrychlil Soniox. S EU serverem to nesouvisí, ten běžel už předtím.
+- iPhone, říjen 2026 (starší model, US server): první text ~610 ms (p90 ~670 ms),
   „zčernání“ ~4,7 s (p90 ~5,1 s), záseky 0. 5G přidá ~70 ms, dlouhá session se
   nezhoršuje.
 - Podíl naší aplikace je odhadem ~50–70 ms, zbytek je síť (EU ~50 ms, US
