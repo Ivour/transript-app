@@ -47,13 +47,6 @@ export default function SettingsPanel({
       className="glass absolute inset-x-4 top-[calc(var(--safe-top)+--spacing(14))] z-20 flex max-h-[calc(100%_-_var(--safe-top)_-_var(--dock-bottom)_-_--spacing(52))] flex-col overflow-hidden rounded-lg"
     >
       <div className="flex min-h-0 flex-col gap-3 overflow-y-auto p-3 scrollbar-none">
-        {locked && (
-          <p className="rounded-sm bg-warn/15 px-3.5 py-2.5 text-caption text-warn-ink">
-            Zvuk, češtinu a slabý signál jde měnit jen před spuštěním přepisu.
-            Zastav přepis, změň je a spusť znovu.
-          </p>
-        )}
-
         <Section>
           <Row label="Potlačení šumu">
             <Switch
@@ -77,7 +70,7 @@ export default function SettingsPanel({
             />
           </Row>
 
-          <Row label="Velikost kousků zvuku" value="ms">
+          <Row label="Chunky" value="ms">
             <Choice
               options={CHUNK_OPTIONS_MS.map((ms) => ({
                 value: ms as number,

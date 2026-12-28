@@ -67,7 +67,9 @@ Uživatel je React vývojář (medior), **audio a zpracování signálu nezná**
 - **Všechna nastavení jsou pod ozubeným kolem v hlavičce** (`SettingsPanel`,
   od 2026-12-28), protože se mění málo: potlačení šumu, striktní čeština,
   velikost chunku, slabý signál, tmavý režim, Moje slova, Využití a odhlášení. Nic se
-  nesbaluje a položky jsou bez vysvětlujících popisků. Oranžová tečka na kole =
+  nesbaluje a položky jsou bez vysvětlujících popisků, i když jsou při přepisu
+  zamčené (poznámku o tom uživatel 2026-12-28 odstranil). Texty v UI stručně a
+  odborně („Chunky“, ne „kousky zvuku“). Oranžová tečka na kole =
   nastavení se liší od `DEFAULT_TUNING`. Otevřený je vždy nejvýš jeden panel
   (nastavení, nebo seznam mluvčích); zavře ho Start i klepnutí na přepis.
 - **V docku je jen to, co je potřeba během rozhovoru:** nahoře citlivost a číslo

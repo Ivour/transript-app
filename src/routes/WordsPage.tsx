@@ -66,7 +66,7 @@ export default function WordsPage() {
 
       {!isLoading && !error && terms.length === 0 && (
         <div className="rounded-lg border border-dashed border-hairline px-6 py-10 text-center text-callout text-ink-muted">
-          Přidej jména, značky a odborné výrazy, které se v přepisu komolí.
+          Žádná slova.
         </div>
       )}
 

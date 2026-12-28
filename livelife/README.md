@@ -1,7 +1,7 @@
 livelife – PWA (React + Vite + Tailwind 4) pro iPhone 16 Pro na živý přepis češtiny s rozlišením mluvčích. Styl Liquid Glass (iOS 26): sklo jen na plovoucí vrstvě, obsah je plný a čitelný. Tenhle design odpovídá aplikaci k 28. 12. 2026.
 
 ## Obrazovka
-1. Hlavička: vlevo pilulka se znakem a `livelife`, vpravo jen ozubené kolo. Všechno, co se mění málo, je pod ním: potlačení šumu, striktní čeština, velikost kousku zvuku, slabý signál, tmavý režim, Moje slova, Využití a odhlášení.
+1. Hlavička: vlevo pilulka se znakem a `livelife`, vpravo jen ozubené kolo. Všechno, co se mění málo, je pod ním: potlačení šumu, striktní čeština, chunky, slabý signál, tmavý režim, Moje slova, Využití a odhlášení.
 2. Karty přepisu přes celou šířku – nejdůležitější část. Mluvčí = barevný okraj karty a malé „id N“. Žádná jména ani časy.
 3. Dock: nahoře citlivost s ukazatelem hlasitosti a číslo latence, dole velikost písma, mluvčí a Start/Stop.
 
@@ -20,7 +20,7 @@ Design ukazuje hlavní obrazovku. Aplikace má navíc Moje slova, Využití a p�
 - `canvas` / `ink` / `ink-muted`; hlavní akce `brand` + `on-brand`; značka v textu `brand-ink`.
 - Průběžný text v kartě je `ink-partial`, jen o stupeň slabší než potvrzený `ink`. Čte se nejvíc, `ink-muted` na něj nepoužívat.
 - Mluvčích je 10 barev: karta `card-bg` s okrajem `spkN-border` 1,5 px. Žádné barevné výplně karet.
-- `live` = nahrávání a chyby. `warn` / `warn-ink` = upozornění: štítky pod hlavičkou, tečka 10 px na tlačítku (změněné nastavení, mluví někdo skrytý), poznámka v nastavení. Jinde nepoužívat.
+- `live` = nahrávání a chyby. `warn` / `warn-ink` = upozornění: štítky pod hlavičkou, tečka 10 px na tlačítku (změněné nastavení, mluví někdo skrytý). Jinde nepoužívat.
 
 ## Sklo a tvar
 - Sklo: `glass` + `glass-sheen` + `blur-glass` + `glass-edge` + `glass-shadow`. Jen hlavička, nastavení, štítky a dock. Ovladače uvnitř skla mají `glass-strong`.
