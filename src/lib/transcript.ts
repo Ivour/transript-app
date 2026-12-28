@@ -91,18 +91,36 @@ function isSpeakerVisible(
 // --- Building the state from tokens --------------------------------------
 
 /**
- * Caps how many final tokens we keep in memory/rebuild on each message.
- * Without this, a long (10-30+ min) session would make `rebuildTranscriptState`
- * reprocess an ever-growing array on every WebSocket message, causing
- * progressively worse latency/battery drain on mobile. Older tokens beyond
- * this window are dropped — per product decision, only recent transcript
- * context matters, nothing is persisted anyway (see .clinerules section 6).
- * ~600 tokens covers several minutes of continuous speech.
+ * Final tokens (word pieces) kept in memory. Once there are more than
+ * `MAX_FINAL_TOKENS`, the oldest bubbles are dropped at once, leaving at least
+ * `KEEP_FINAL_TOKENS`. Without a cap a long session would rebuild and lay out
+ * an ever-growing transcript on every message. Only the end is ever read (user's
+ * decision), nothing is persisted.
+ *
+ * The gap between the two matters: trimming a few words on every message
+ * changed the start of the first bubble each time, so it was re-created and
+ * during a monologue all lines on screen re-wrapped. 400 tokens are estimated
+ * to be a bit over one iPhone screen in the smallest font; much less would
+ * make text disappear from the visible part.
  */
 export const MAX_FINAL_TOKENS = 600;
+export const KEEP_FINAL_TOKENS = 400;
+
+function dropOldestBubbles(tokens: SonioxToken[]): SonioxToken[] {
+  if (tokens.length <= MAX_FINAL_TOKENS) return tokens;
+
+  const cut = tokens.length - KEEP_FINAL_TOKENS;
+  // Back to where the bubble at `cut` starts, so it stays whole.
+  let start = cut;
+  while (start > 0 && tokens[start - 1].speaker === tokens[start].speaker) {
+    start--;
+  }
+  // One bubble only (long monologue): nothing whole to drop, shorten it.
+  return tokens.slice(start > 0 ? start : cut);
+}
 
 /**
- * Drops the oldest final tokens beyond the cap. With a filter on, visible and
+ * Drops the oldest bubbles beyond the cap. With a filter on, visible and
  * hidden tokens have a cap each: a TV talking non-stop must not push the
  * people's text out of the window. Hidden tokens are kept (not dropped on
  * arrival) so that showing a speaker again brings their recent text back.
@@ -111,13 +129,15 @@ export function pruneFinalTokens(
   tokens: SonioxToken[],
   filter: SpeakerFilter,
 ): SonioxToken[] {
-  if (tokens.length <= MAX_FINAL_TOKENS) return tokens;
+  if (!filter || tokens.length <= MAX_FINAL_TOKENS) {
+    return dropOldestBubbles(tokens);
+  }
 
   const visible = tokens.filter((t) => isSpeakerVisible(t.speaker, filter));
   const hidden = tokens.filter((t) => !isSpeakerVisible(t.speaker, filter));
   const kept = new Set([
-    ...visible.slice(-MAX_FINAL_TOKENS),
-    ...hidden.slice(-MAX_FINAL_TOKENS),
+    ...dropOldestBubbles(visible),
+    ...dropOldestBubbles(hidden),
   ]);
   return tokens.filter((t) => kept.has(t));
 }

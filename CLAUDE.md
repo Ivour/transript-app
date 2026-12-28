@@ -48,7 +48,10 @@ Uživatel je React vývojář (medior), **audio a zpracování signálu nezná**
 ## Rozhodnutí uživatele (neměnit bez dotazu)
 
 - **Staré finální tokeny se záměrně zahazují** (`MAX_FINAL_TOKENS` v
-  `lib/transcript.ts`) — čte se jen konec přepisu. Není to bug.
+  `lib/transcript.ts`) — čte se jen konec přepisu. Není to bug. Od 2026-12-28
+  se nad 600 tokenů naráz zahodí nejstarší celé bubliny a zůstane aspoň 400
+  (`KEEP_FINAL_TOKENS`); zkrátí se jen bublina, která je sama delší (monolog).
+  Neořezávat po troškách s každou zprávou: přeskakovaly tím řádky.
 - **Filtr mluvčích** (od 2026-12-26): zapíná se jen občas, proto je to jedno
   tlačítko s ikonou lidí, které otevře seznam; při zapnutém filtru je místo
   ikony číslo „2/7“, nikdy text „Všichni“. Stálý řádek štítků se zamítl. Od 2026-12-28 je v docku u palce (dřív v hlavičce) a seznam roste z
@@ -272,7 +275,7 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
   jde vrátit. Logika je v `lib/transcript.ts` (`applySpeakerFilter`,
   `listSpeakers`, `toggleSpeaker`; jen typové importy, jde testovat v
   Node), UI v `SpeakerPicker`. `SpeakerFilter` je jen množina zapnutých ID
-  (`null` = všichni). Limit 600 tokenů platí zvlášť pro viditelné a zvlášť pro
+  (`null` = všichni). Limit tokenů platí zvlášť pro viditelné a zvlášť pro
   skryté, aby televize nevytlačila text lidí. Skrytí mluvčí se dál účtují a
   počítají do měření latence.
 - Stop (`stop()`) pošle `finalize` a po 300 ms zavře socket bez čekání na

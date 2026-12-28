@@ -450,7 +450,7 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
         const nonFinalTokens = tokens.filter((t) => !t.is_final);
 
         if (newFinalTokens.length > 0) {
-          // Prune oldest final tokens beyond the cap so rebuildTranscriptState
+          // Drop the oldest bubbles beyond the cap so rebuildTranscriptState
           // keeps operating on a bounded array regardless of session length.
           finalTokensRef.current = pruneFinalTokens(
             [...finalTokensRef.current, ...newFinalTokens],
