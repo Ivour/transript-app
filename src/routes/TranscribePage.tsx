@@ -52,7 +52,7 @@ export default function TranscribePage() {
     latencyMs,
     start,
     stop,
-    micLevelDb,
+    micLevel,
     setNoiseGateAmount,
   } = useSonioxTranscription();
 
@@ -99,7 +99,8 @@ export default function TranscribePage() {
 
   // Manual speaker filter (hide a TV in the background): only a view on the
   // full transcript, so it applies to older text too and can be undone.
-  // Memoized: the page re-renders ~10x/s for the mic level meter.
+  // Memoized: the page also re-renders for the latency number, the sensitivity
+  // slider and the panels.
   const visibleTranscript = useMemo(
     () => applySpeakerFilter(transcript, speakerFilter),
     [transcript, speakerFilter],
@@ -230,7 +231,7 @@ export default function TranscribePage() {
           <LevelFilter
             amount={noiseGateAmount}
             onAmountChange={handleNoiseGateAmountChange}
-            micLevelDb={micLevelDb}
+            micLevel={micLevel}
           />
           <LatencyBadge ms={latencyMs} />
         </div>

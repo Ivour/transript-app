@@ -1,16 +1,30 @@
-import type { CSSProperties } from "react";
+import { useSyncExternalStore, type CSSProperties } from "react";
 import { ListFilter } from "lucide-react";
 import {
   dbToNoiseGateAmount,
   noiseGateAmountToThresholdDb,
 } from "../audio/constants";
+import type { MicLevelStore } from "../lib/micLevel";
 
 interface LevelFilterProps {
   /** Current gate amount, 0 (off) .. 1 (aggressive). */
   amount: number;
   onAmountChange: (amount: number) => void;
   /** Live smoothed mic input level (dBFS), from the AudioWorklet envelope follower. */
-  micLevelDb: number;
+  micLevel: MicLevelStore;
+}
+
+/**
+ * The moving bar. Its own component so that the ~10 level updates per second
+ * re-render this one `<span>` and nothing else.
+ */
+function LevelBar({ micLevel }: { micLevel: MicLevelStore }) {
+  const levelDb = useSyncExternalStore(micLevel.subscribe, micLevel.get);
+  const style = {
+    "--lvl": `${dbToNoiseGateAmount(levelDb) * 100}%`,
+  } as CSSProperties;
+
+  return <span className="ll-meter-level" style={style} />;
 }
 
 /**
@@ -28,20 +42,17 @@ interface LevelFilterProps {
 export default function LevelFilter({
   amount,
   onAmountChange,
-  micLevelDb,
+  micLevel,
 }: LevelFilterProps) {
   const isOff = amount <= 0;
   const thresholdDb = noiseGateAmountToThresholdDb(amount);
-  const meterStyle = {
-    "--p": `${amount * 100}%`,
-    "--lvl": `${dbToNoiseGateAmount(micLevelDb) * 100}%`,
-  } as CSSProperties;
+  const meterStyle = { "--p": `${amount * 100}%` } as CSSProperties;
 
   return (
     <div className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-glass-strong px-4 text-ink">
       <ListFilter className="size-5.5 flex-none" />
       <div className="ll-meter" style={meterStyle}>
-        <span className="ll-meter-level" />
+        <LevelBar micLevel={micLevel} />
         <input
           type="range"
           className="ll-range focus-ring"

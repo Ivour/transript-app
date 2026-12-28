@@ -19,8 +19,8 @@ interface TranscriptViewProps {
  * most reading happens on the live edge, so it must stay strong (see
  * .clinerules section 6).
  *
- * Memoized: the page re-renders ~10x/s for the mic level meter, the
- * transcript only needs to when `transcript` changes.
+ * Memoized: the page also re-renders for the latency number, the sensitivity
+ * slider and the panels, the transcript only needs to when `transcript` changes.
  */
 function TranscriptView({
   transcript,

@@ -315,8 +315,10 @@ latence v docku, upozornění na mikrofon, filtr `<fin>`, cena 0,12 $/h).
      Sonioxu. Když se slijí i tam, je to modelem.
 5. **Hluk a Rode:** podle přepisu a mluvčích, ne podle čísla latence, rozhodnout o
    potlačení šumu a ověřit, že se neztrácí tišší vzdálený hlas.
-6. **Baterie** při rozhovoru aspoň 20 minut. Kdyby ubývala moc, začít ukazatelem
-   hlasitosti (překresluje 10× za sekundu celou stránku).
+6. **Baterie** při rozhovoru aspoň 20 minut. Ukazatel hlasitosti od 2026-12-28
+   překresluje 10× za sekundu jen svůj proužek (`lib/micLevel.ts`), ne celou
+   stránku. Kdyby baterie ubývala moc, je na řadě jeho plynulá animace
+   (`transition: clip-path 90ms` ve skleněném docku).
 7. Známá drobnost: Stop uprostřed promptu na mikrofon může po povolení ukázat
    zbytečnou chybu mikrofonu. Socket se přitom zavře správně.
 

@@ -29,11 +29,11 @@ import {
   AUDIO_QUALITY_FORMAT,
   AUDIO_QUALITY_SAMPLE_RATE,
   DEFAULT_AUDIO_QUALITY_MODE,
-  NOISE_GATE_LEVEL_METER_MIN_DB,
   type AudioQualityMode,
 } from "../audio/constants";
 import { DEFAULT_TUNING, type TuningSettings } from "../lib/tuning";
 import { SessionLatencyTracker } from "../lib/latencyStats";
+import { createMicLevelStore, type MicLevelStore } from "../lib/micLevel";
 import type {
   AudioCaptureError,
   AudioCaptureStatus,
@@ -75,8 +75,11 @@ interface UseSonioxTranscriptionResult {
     tuning?: TuningSettings,
   ) => Promise<void>;
   stop: () => void;
-  /** Current live mic input level (dBFS), for the sensitivity slider's level meter. */
-  micLevelDb: number;
+  /**
+   * Live mic input level (dBFS) for the sensitivity slider's level meter. A
+   * store, not a value: it changes ~10x/s and must not re-render the page.
+   */
+  micLevel: MicLevelStore;
   /** Live-updates the noise gate ("sensitivity") — 0 = off, 1 = aggressive. */
   setNoiseGateAmount: (amount: number) => void;
 }
@@ -99,7 +102,7 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
     INITIAL_TRANSCRIPT_STATE,
   );
   const [error, setError] = useState<string | null>(null);
-  const [micLevelDb, setMicLevelDb] = useState(NOISE_GATE_LEVEL_METER_MIN_DB);
+  const [micLevel] = useState(createMicLevelStore);
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
 
   // Refs, not state: updated on every chunk/message, published to `latencyMs`
@@ -155,10 +158,10 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
 
   const audioCapture = useAudioCapture({
     onPcmChunk: sendOrBuffer,
-    onLevel: setMicLevelDb,
+    onLevel: micLevel.set,
   });
-  // The hook returns a new object on every render (~10x/s from the level
-  // meter), its functions are stable. Depend on the functions, otherwise
+  // The hook returns a new object on every render (several per second while
+  // text arrives), its functions are stable. Depend on the functions, otherwise
   // `stop` changes every time and the visibility/pagehide listeners below
   // are re-subscribed with it.
   const { start: startCapture, stop: stopCapture } = audioCapture;
@@ -525,7 +528,7 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
     latencyMs,
     start,
     stop,
-    micLevelDb,
+    micLevel,
     setNoiseGateAmount: audioCapture.setNoiseGateAmount,
   };
 }
