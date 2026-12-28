@@ -1,3 +1,3 @@
-Plovoucí hlavička: vlevo skleněná pilulka se značkou a názvem `livelife`, vpravo jedna skleněná kapsle se dvěma ikonami – Využití a Odhlásit se.
+Plovoucí hlavička: vlevo skleněná pilulka se znakem a názvem `livelife`, vpravo jedno kulaté skleněné tlačítko 44 px s ozubeným kolem.
 
-Hlavička nemá pozadí na celou šířku; pod ní běží scroll-edge efekt (rozmazaný přechod `blur-header`), takže se přepis „rozplyne“ pod ovládáním. Každé tlačítko má cíl alespoň 44×44 px a `aria-label`. Ikony jsou outline, 2 px, zaoblené konce. Název se píše vždy malými písmeny stylem `wordmark`.
+Tlačítko otevírá nastavení; když je otevřené, je na něm křížek. Oranžová tečka (`warn`) znamená, že se nastavení přepisu liší od výchozího; při otevřeném nastavení se neukazuje. Hlavička nemá pozadí na celou šířku, karty pod ní mizí v přechodu do `canvas` (bez rozmazání, to na iPhonu rozostřovalo ikony). Název vždy malými písmeny stylem `wordmark`.

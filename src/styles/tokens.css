@@ -1,5 +1,6 @@
 /*
- * livelife color tokens (source: livelife-design/tokens.css) — only the
+ * livelife color tokens (this file is the source, livelife/tokens.json
+ * mirrors it for the design system in the browser) — only the
  * values that differ per theme. Dark is the default; `data-theme` lives on
  * <html> (see useTheme). Theme-independent values (fonts, radii, blur, type
  * scale) are static `@theme` variables in theme.css instead.
@@ -12,7 +13,7 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --canvas: #0a0c0f;
-  /* Ambient background glows. Brighter than the design (#0c211d, #0e1626,
+  /* Ambient background glows. Brighter than the first design (#0c211d, #0e1626,
      #18120d), which were barely visible on the dark canvas; aimed at
      roughly the same presence as the light theme's glows. */
   --glow-mint: #123a30;
@@ -42,13 +43,13 @@
   --on-warn: #1f1300;
   --warn-ink: #ffc766;
   --focus: #8ab4ff;
-  /* Speaker card borders (design had ~0.5 alpha; raised for clearer
+  /* Speaker card borders (0.72 alpha; the first design had ~0.5, raised for clearer
      speaker separation). */
   --spk1-border: rgb(59 232 191 / 0.72);
   --spk2-border: rgb(111 168 255 / 0.72);
   --spk3-border: rgb(182 156 255 / 0.72);
   --spk4-border: rgb(255 143 163 / 0.72);
-  /* 5-10 are not in the design; picked to be as far as possible from each
+  /* 5-10 were added later; picked to be as far as possible from each
      other and from 1-4 (perceptual distance) in both themes. */
   --spk5-border: rgb(249 170 33 / 0.72);
   --spk6-border: rgb(244 244 92 / 0.72);
@@ -67,15 +68,15 @@
 [data-theme="light"] {
   color-scheme: light;
   --canvas: #eef1f3;
-  /* Glows much more saturated than the design (#d6f3ea, #dde6f7,
+  /* Glows much more saturated than the first design (#d6f3ea, #dde6f7,
      #f6eadc). The dark theme's dock looks good because the glows differ a
      lot from the canvas, so the frosted glass shows a warm-to-blue blend;
-     the design's light pastels were nearly white and the white glass
+     its light pastels were nearly white and the white glass
      washed out what was left. */
   --glow-mint: #b6ecd9;
   --glow-blue: #bccff6;
   --glow-warm: #f7d2a6;
-  /* Much more transparent than the design (0.62 / 0.8) for the same
+  /* Much more transparent than the first design (0.62 / 0.8) for the same
      reason: let the blurred color through. */
   --glass: rgb(255 255 255 / 0.32);
   --glass-strong: rgb(255 255 255 / 0.5);

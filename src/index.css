@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-/* livelife design system (source: livelife-design/). Order matters: raw
+/* livelife design system (described in livelife/). Order matters: raw
    tokens -> shadcn variables mapped onto them -> Tailwind theme + the
    `dark` variant driven by `data-theme` on <html> (not the `.dark` class). */
 @import "./styles/tokens.css";

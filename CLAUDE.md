@@ -372,7 +372,7 @@ latence v docku, upozornění na mikrofon, filtr `<fin>`, cena 0,12 $/h).
   s vedlejšími efekty patří do hooků, komponenty držet „hloupé“.
 - Tailwind 4 (bez `tailwind.config`, konfigurace v `src/index.css`), shadcn
   `base-nova` nad `@base-ui/react`, ikony `lucide-react`.
-- **Design livelife** (`livelife-design/` = podklad a mockupy). V kódu:
+- **Design livelife** (`livelife/` = kopie designu z prohlížeče). V kódu:
   `src/styles/tokens.css` (barvy podle motivu), `shadcn.css` (mapování),
   `theme.css` (`@theme` statické hodnoty + `@theme inline` barvy). Barvy jen přes tokeny (`bg-canvas`,
   `text-ink`, `border-spk1-border`…), žádné `slate-*`. Motiv řídí
@@ -380,16 +380,20 @@ latence v docku, upozornění na mikrofon, filtr `<fin>`, cena 0,12 $/h).
   na něj reaguje. Sklo (utilita `glass`) jen na hlavičce, panelu nastavení,
   štítcích upozornění, docku a kartách na Využití; bubliny přepisu zůstávají plné kvůli čitelnosti (průsvitné se
   zkoušely 2026-10-11, rozdíl skoro nebyl vidět). Režim slabého signálu
-  (`data-signal="low"`) mění sklo na plné pozadí. Vědomé odchylky od
-  `IMPLEMENT.md`: bez localStorage, bez „Ve frontě“ (appka nemá frontu
+  (`data-signal="low"`) mění sklo na plné pozadí. Vědomá
+  rozhodnutí: bez localStorage, bez „Ve frontě“ (appka nemá frontu
   textu), bez blikajícího kurzoru, nefinální text `ink-partial` (výraznější
   než `ink-muted`), výraznější okraje mluvčích, bez dělení karty na odstavce, slider filtru ukazuje dB na škále
   noise gate.
-  - **Dvě designové složky jsou dočasné.** `livelife/` je export z Claude v
-    prohlížeči (2026-12-28): platí z ní logo a ikony (`livelife/assets`), mockupy
-    jsou starší než aplikace. Design sync teprve proběhne a jen směrem **aplikace →
-    prohlížeč** (rozhodl uživatel), takže ze starých mockupů nic nevracet do
-    aplikace. Potom zůstane jen `livelife/` a `livelife-design/` se smaže.
+  - **Design sync 2026-12-28:** design `livelife` (Design System na claude.ai)
+    byl srovnaný podle aplikace a `livelife/` je jeho kopie. Vzorem je
+    **aplikace**. Hodnoty žijí v `src/styles`, takže po změně vzhledu upravit i
+    `livelife/` (`tokens.json`, `components/bundle.css`, náhledy) a do prohlížeče ji
+    poslat, až si o to uživatel řekne. Když změna naopak vznikne v prohlížeči,
+    nejdřív stáhnout jeho soubory a nepřepsat je.
+  - V designu je jen hlavní obrazovka, Využití a přihlášení tam záměrně nejsou
+    (rozhodl uživatel). `livelife/tokens.css`, `api/` a `manifest.json` jsou
+    generované, do prohlížeče se neposílají.
   - **Ikona na ploše iPhonu** (`public/apple-touch-icon.png`) je záměrně jedna a
     tmavá pro oba režimy telefonu; zvláštní tmavou variantu pro webové aplikace se
     na iOS nepodařilo doložit. Při změně obrázku zvýšit `?v=` v `index.html`, na

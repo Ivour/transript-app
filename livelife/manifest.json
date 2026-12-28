@@ -11,6 +11,8 @@
     "components/LiveScreen/README.md",
     "components/Logo/README.md",
     "components/LowSignalScreen/README.md",
+    "components/SettingsScreen/README.md",
+    "components/SpeakersScreen/README.md",
     "components/StartButton/README.md",
     "components/StatusPill/README.md",
     "components/TopBar/README.md",
@@ -22,12 +24,12 @@
     {
       "name": "Bubble",
       "group": "Přepis",
-      "summary": "Karta přepisu přes celou šířku: neutrální card-bg, okraj 1,5 px v barvě mluvčího (spkN-border)."
+      "summary": "Karta přepisu přes celou šířku: plné card-bg, okraj 1,5 px v barvě mluvčího (spkN-border) a na začátku malé „id N“."
     },
     {
       "name": "Controls",
       "group": "Ovládání",
-      "summary": "Dock: nahoře hlasitost s prahem filtru, pod ní jedna řada – A−/A+, motiv (jedna ikona), slabý signál (zapnutý = warn), Start/Stop 48 px."
+      "summary": "Dock: nahoře citlivost s ukazatelem hlasitosti a číslo latence, dole velikost písma, mluvčí a Start/Stop, všechno 48 px vysoké."
     },
     {
       "name": "IdleScreen",
@@ -37,7 +39,7 @@
     {
       "name": "LiveScreen",
       "group": "Obrazovky",
-      "summary": "Hlavní obrazovka při nahrávání."
+      "summary": "Hlavní obrazovka při nahrávání: karty rostou odspodu, nejnovější text je hned nad dockem."
     },
     {
       "name": "Logo",
@@ -47,22 +49,32 @@
     {
       "name": "LowSignalScreen",
       "group": "Obrazovky",
-      "summary": "Slabý signál: plné povrchy místo skla, bez ambientního pozadí, neodeslané bubliny s přerušovaným okrajem „Ve frontě“."
+      "summary": "Slabý signál: plné povrchy místo skla, bez ambientního pozadí a štítek „Slabý signál“ pod hlavičkou."
+    },
+    {
+      "name": "SettingsScreen",
+      "group": "Obrazovky",
+      "summary": "Otevřené nastavení: skleněný panel pod ozubeným kolem se třemi skupinami řádků 48 px."
+    },
+    {
+      "name": "SpeakersScreen",
+      "group": "Obrazovky",
+      "summary": "Otevřený výběr mluvčích: seznam uvnitř docku, který roste nahoru, takže tlačítko zůstává pod palcem."
     },
     {
       "name": "StartButton",
       "group": "Ovládání",
-      "summary": "Jedno tlačítko 48 px v řadě docku: brand + mikrofon „Start“, při nahrávání live + čtverec „Stop“."
+      "summary": "Hlavní tlačítko 48 px, vyplní zbytek řady docku: brand + mikrofon „Start“, při nahrávání live + čtverec „Stop“."
     },
     {
       "name": "StatusPill",
       "group": "Přepis",
-      "summary": "Skleněná pilulka pod hlavičkou, jen při zapnutém slabém signálu."
+      "summary": "Malý skleněný štítek pod hlavičkou s textem warn-ink, jen když je potřeba na něco upozornit."
     },
     {
       "name": "TopBar",
       "group": "Navigace",
-      "summary": "Plovoucí hlavička: vlevo skleněná pilulka se značkou a názvem livelife, vpravo jedna skleněná kapsle se dvěma ikonami – Využití a Odhlásit se."
+      "summary": "Plovoucí hlavička: vlevo skleněná pilulka se znakem a názvem livelife, vpravo jedno kulaté skleněné tlačítko 44 px s ozubeným kolem."
     }
   ],
   "assetGroups": [

@@ -7,15 +7,15 @@ html,body{margin:0;background:var(--canvas)}
 .txt{position:absolute;left:48px;bottom:40px;width:440px}
 h1{margin:0;font:700 88px/.95 var(--font-rounded);letter-spacing:-0.035em;color:var(--ink);white-space:nowrap}
 p{margin:8px 0 0;font:500 14px/20px var(--font-sans);color:var(--ink-muted)}
-.brand{fill:var(--brand)}.ink{fill:var(--ink)}.warn{fill:var(--warn)}.rose{fill:var(--spk4-label)}.blue{fill:var(--spk2-label)}.cut{fill:var(--canvas)}
+.brand{fill:var(--brand)}.ink{fill:var(--ink)}.warn{fill:var(--warn)}.rose{fill:var(--spk4-border)}.blue{fill:var(--spk2-border)}.cut{fill:var(--canvas)}
 .slab{rx:var(--radius-xl)}
 </style></head><body><div class="cover">
 <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
 <!-- derivation
- blocks: brand 264x128 slab (radius-xl), ink 152x80 bubble, warn 152x32 pill, spk4-label 176x80 bubble, spk2-label 240x80 bubble.
+ blocks: brand 264x128 slab (radius-xl), ink 152x80 bubble, warn 152x32 pill, spk4-border 176x80 bubble, spk2-border 240x80 bubble.
  arrangement: staggered two-row grid right of x=480 on a 16px (space-4) gutter, slab top-left, bubbles on the second row.
- pattern: speech bubbles with one radius-tail corner + a waveform of 11 pills cut out of the brand slab – the app is bubbles and live voice.
- steps/radii: gutter 16 (space-4), pill width 8 (space-2), pitch 20 (space-5), radii 32 (radius-xl), 8 (radius-tail), pills half short side. -->
+ pattern: speech bubbles with one tight 8px corner (space-2) + a waveform of 11 pills cut out of the brand slab – the app is bubbles and live voice.
+ steps/radii: gutter 16 (space-4), pill width 8 (space-2), pitch 20 (space-5), radii 32 (radius-xl), 8 (space-2), pills half short side. -->
 <rect class="brand slab" x="496" y="32" width="264" height="128"/>
 <rect class="cut" x="520" y="84.0" width="8" height="24" rx="4"/><rect class="cut" x="540" y="72.0" width="8" height="48" rx="4"/><rect class="cut" x="560" y="60.0" width="8" height="72" rx="4"/><rect class="cut" x="580" y="76.0" width="8" height="40" rx="4"/><rect class="cut" x="600" y="52.0" width="8" height="88" rx="4"/><rect class="cut" x="620" y="64.0" width="8" height="64" rx="4"/><rect class="cut" x="640" y="48.0" width="8" height="96" rx="4"/><rect class="cut" x="660" y="72.0" width="8" height="48" rx="4"/><rect class="cut" x="680" y="60.0" width="8" height="72" rx="4"/><rect class="cut" x="700" y="80.0" width="8" height="32" rx="4"/><rect class="cut" x="720" y="84.0" width="8" height="24" rx="4"/>
 <path class="ink" d="M808 32 H896 A32 32 0 0 1 928 64 V104 A8 8 0 0 1 920 112 H808 A32 32 0 0 1 776 80 V64 A32 32 0 0 1 808 32 Z"/>

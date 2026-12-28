@@ -1,0 +1,173 @@
+<!-- @dsCard group="Obrazovky" height=930 subtitle="Otevřené nastavení; při nahrávání zamčené" -->
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;background:var(--canvas)}body{padding:24px;display:flex;justify-content:center}</style></head>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-usage" viewBox="0 0 24 24"><path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></symbol>
+<symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M2 5h20"/><path d="M6 12h12"/><path d="M9 19h6"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></symbol>
+<symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/></symbol>
+</defs></svg><div style="display:flex;flex-wrap:wrap;gap:24px;justify-content:center"><div class="ll-device"><div class="ll-app" data-demo data-empty="1" data-signal="ok" data-panel="settings" data-locked="0" data-talking="2">
+<header class="ll-header">
+  <div class="ll-brand ll-glass"><svg class="ll-mark" viewBox="192 232 640 520" aria-hidden="true"><path fill-rule="evenodd" d="M392 232 H632 A200 200 0 0 1 832 432 V552 A200 200 0 0 1 632 752 H240 A48 48 0 0 1 192 704 V432 A200 200 0 0 1 392 232 Z M368 444 A32 32 0 0 1 432 444 V540 A32 32 0 0 1 368 540 Z M480 384 A32 32 0 0 1 544 384 V600 A32 32 0 0 1 480 600 Z M592 424 A32 32 0 0 1 656 424 V560 A32 32 0 0 1 592 560 Z" fill="currentColor"/></svg><span class="wordmark">livelife</span></div>
+  <button class="ll-gear ll-glass" type="button" aria-label="Nastavení" aria-expanded="true" data-modified="1"><svg class="ic when-closed" aria-hidden="true"><use href="#i-settings"/></svg><svg class="ic when-open" aria-hidden="true"><use href="#i-x"/></svg><span class="ll-dot"></span></button>
+</header>
+<section class="ll-settings ll-glass" aria-label="Nastavení"><div>
+  <p class="ll-note caption">Zvuk, češtinu a slabý signál jde měnit jen před spuštěním přepisu. Zastav přepis, změň je a spusť znovu.</p>
+  <div class="ll-group">
+    <div class="ll-line"><span>Potlačení šumu</span><button class="ll-switch" type="button" role="switch" aria-checked="true" aria-label="Potlačení šumu" data-set="noise" data-lock></button></div>
+    <div class="ll-line"><span>Jen čeština (striktně)</span><button class="ll-switch" type="button" role="switch" aria-checked="true" aria-label="Jen čeština (striktně)" data-set="strict" data-lock></button></div>
+    <div class="ll-line"><span>Velikost kousků zvuku<span class="unit">ms</span></span><div class="ll-choice"><button type="button" data-lock aria-pressed="false">20</button><button type="button" data-lock aria-pressed="false">40</button><button type="button" data-lock aria-pressed="true">60</button><button type="button" data-lock aria-pressed="false">100</button></div></div>
+    <div class="ll-line"><span>Slabý signál</span><button class="ll-switch" type="button" role="switch" aria-checked="false" aria-label="Slabý signál" data-set="signal" data-lock></button></div>
+  </div>
+  <div class="ll-group"><div class="ll-line"><span class="grow">Tmavý režim</span><button class="ll-switch" type="button" role="switch" aria-checked="true" aria-label="Tmavý režim" data-set="theme"></button></div></div>
+  <div class="ll-group">
+    <a class="ll-line" href="#"><svg class="ic ic-20 ic-bold" aria-hidden="true"><use href="#i-usage"/></svg><span class="grow">Využití</span><svg class="ic ic-20 chev" aria-hidden="true"><use href="#i-next"/></svg></a>
+    <button class="ll-line" type="button"><svg class="ic ic-20" aria-hidden="true"><use href="#i-logout"/></svg><span class="grow">Odhlásit se</span></button>
+  </div>
+</div></section>
+<div class="ll-status"><span class="ll-pill ll-pill-low ll-glass footnote"><svg class="ic ic-16 ic-bold" aria-hidden="true"><use href="#i-signal"/></svg><span>Slabý signál</span></span></div>
+<main class="ll-feed" aria-live="polite">
+  <div class="ll-empty"><svg class="ll-mark" viewBox="192 232 640 520" aria-hidden="true"><path fill-rule="evenodd" d="M392 232 H632 A200 200 0 0 1 832 432 V552 A200 200 0 0 1 632 752 H240 A48 48 0 0 1 192 704 V432 A200 200 0 0 1 392 232 Z M368 444 A32 32 0 0 1 432 444 V540 A32 32 0 0 1 368 540 Z M480 384 A32 32 0 0 1 544 384 V600 A32 32 0 0 1 480 600 Z M592 424 A32 32 0 0 1 656 424 V560 A32 32 0 0 1 592 560 Z" fill="currentColor"/></svg><h2 class="empty-title">Řekni něco</h2></div>
+  <div class="ll-cards">
+    <div class="ll-bubble spk-1" data-id="1"><p><span class="id">id 1</span>Tak jo, pojďme začít. Dneska bychom měli probrat spuštění nové verze.</p></div>
+    <div class="ll-bubble spk-2" data-id="2"><p><span class="id">id 2</span>Jasně. Backend je hotový, zbývá dodělat migraci databáze.</p></div>
+    <div class="ll-bubble spk-1" data-id="1"><p><span class="id">id 1</span>A kdy to stihneš?</p></div>
+    <div class="ll-bubble spk-3" data-id="3"><p><span class="id">id 3</span>Já bych řekl, že do čtvrtka, pokud nevyskočí nic nečekaného.</p></div>
+    <div class="ll-bubble spk-4" data-id="4"><p><span class="id">id 4</span>Z designu máme všechno předané, takže tady nic nebrzdí.</p></div>
+    <div class="ll-bubble spk-2" data-id="2"><p><span class="id">id 2</span>Potřebuju ještě ověřit,<span class="is-partial"> jestli testovací data odpovídají</span></p></div>
+  </div>
+</main>
+<div class="ll-dock ll-glass">
+  <section class="ll-speakers" aria-label="Výběr mluvčích">
+    <header><h2 class="callout">Kdo se zobrazuje</h2><button type="button" disabled>Všichni</button></header>
+    <ul>
+      <li data-id="1" data-hidden="0"><label><span class="color spk-1"></span><span class="callout">id 1</span><span class="last footnote">A kdy to stihneš?</span><button class="ll-switch" type="button" role="switch" aria-checked="true" aria-label="Zobrazit id 1"></button></label></li>
+      <li data-id="2" data-hidden="0"><label><span class="color spk-2"></span><span class="callout">id 2</span><span class="last footnote">jestli testovací data odpovídají</span><button class="ll-switch" type="button" role="switch" aria-checked="true" aria-label="Zobrazit id 2"></button></label></li>
+      <li data-id="3" data-hidden="0"><label><span class="color spk-3"></span><span class="callout">id 3</span><span class="last footnote">pokud nevyskočí nic nečekaného.</span><button class="ll-switch" type="button" role="switch" aria-checked="true" aria-label="Zobrazit id 3"></button></label></li>
+      <li data-id="4" data-hidden="0"><label><span class="color spk-4"></span><span class="callout">id 4</span><span class="last footnote">takže tady nic nebrzdí.</span><button class="ll-switch" type="button" role="switch" aria-checked="true" aria-label="Zobrazit id 4"></button></label></li>
+    </ul>
+    <p class="caption">Když někoho skryješ, skryjí se i nové hlasy.</p>
+  </section>
+  <div class="ll-row">
+    <div class="ll-filter ll-ctl"><svg class="ic" aria-hidden="true"><use href="#i-filter"/></svg><div class="ll-meter" style="--p:0%;--lvl:0%"><span class="lvl"></span><input class="ll-range" type="range" min="0" max="100" value="0" aria-label="Citlivost mikrofonu"></div><span class="val footnote">Vyp</span></div>
+    <div class="ll-latency ll-ctl footnote" title="Od slova po text">–</div>
+  </div>
+  <div class="ll-row">
+    <div class="ll-step ll-ctl" role="group" aria-label="Velikost písma"><button type="button" data-d="-2" aria-label="Zmenšit písmo přepisu"><span class="a-sm">A</span></button><span class="sep"></span><button type="button" data-d="2" aria-label="Zvětšit písmo přepisu"><span class="a-lg">A</span></button></div>
+    <button class="ll-spkbtn ll-ctl" type="button" aria-label="Výběr mluvčích" aria-expanded="false" data-filtered="0" data-talking="0" disabled><svg class="ic ic-bold when-closed" aria-hidden="true"><use href="#i-users"/></svg><span class="count">1/1</span><svg class="ic ic-bold when-open" aria-hidden="true"><use href="#i-x"/></svg><span class="ll-dot"></span></button>
+    <button class="ll-start" type="button" data-state="idle"><span class="is-idle"><svg class="ic ic-20" aria-hidden="true"><use href="#i-mic"/></svg>Start</span><span class="is-connecting"><svg class="ic ic-20 ll-spin" aria-hidden="true"><use href="#i-loader"/></svg></span><span class="is-recording"><svg class="ic ic-20 ic-fill" aria-hidden="true"><use href="#i-stop"/></svg>Stop</span></button>
+  </div>
+</div>
+</div></div><div class="ll-device"><div class="ll-app" data-demo data-empty="0" data-signal="ok" data-panel="settings" data-locked="1" data-talking="2">
+<header class="ll-header">
+  <div class="ll-brand ll-glass"><svg class="ll-mark" viewBox="192 232 640 520" aria-hidden="true"><path fill-rule="evenodd" d="M392 232 H632 A200 200 0 0 1 832 432 V552 A200 200 0 0 1 632 752 H240 A48 48 0 0 1 192 704 V432 A200 200 0 0 1 392 232 Z M368 444 A32 32 0 0 1 432 444 V540 A32 32 0 0 1 368 540 Z M480 384 A32 32 0 0 1 544 384 V600 A32 32 0 0 1 480 600 Z M592 424 A32 32 0 0 1 656 424 V560 A32 32 0 0 1 592 560 Z" fill="currentColor"/></svg><span class="wordmark">livelife</span></div>
+  <button class="ll-gear ll-glass" type="button" aria-label="Nastavení" aria-expanded="true" data-modified="0"><svg class="ic when-closed" aria-hidden="true"><use href="#i-settings"/></svg><svg class="ic when-open" aria-hidden="true"><use href="#i-x"/></svg><span class="ll-dot"></span></button>
+</header>
+<section class="ll-settings ll-glass" aria-label="Nastavení"><div>
+  <p class="ll-note caption">Zvuk, češtinu a slabý signál jde měnit jen před spuštěním přepisu. Zastav přepis, změň je a spusť znovu.</p>
+  <div class="ll-group">
+    <div class="ll-line"><span>Potlačení šumu</span><button class="ll-switch" type="button" role="switch" aria-checked="false" aria-label="Potlačení šumu" data-set="noise" data-lock disabled></button></div>
+    <div class="ll-line"><span>Jen čeština (striktně)</span><button class="ll-switch" type="button" role="switch" aria-checked="true" aria-label="Jen čeština (striktně)" data-set="strict" data-lock disabled></button></div>
+    <div class="ll-line"><span>Velikost kousků zvuku<span class="unit">ms</span></span><div class="ll-choice"><button type="button" data-lock aria-pressed="false" disabled>20</button><button type="button" data-lock aria-pressed="false" disabled>40</button><button type="button" data-lock aria-pressed="true" disabled>60</button><button type="button" data-lock aria-pressed="false" disabled>100</button></div></div>
+    <div class="ll-line"><span>Slabý signál</span><button class="ll-switch" type="button" role="switch" aria-checked="false" aria-label="Slabý signál" data-set="signal" data-lock disabled></button></div>
+  </div>
+  <div class="ll-group"><div class="ll-line"><span class="grow">Tmavý režim</span><button class="ll-switch" type="button" role="switch" aria-checked="true" aria-label="Tmavý režim" data-set="theme"></button></div></div>
+  <div class="ll-group">
+    <a class="ll-line" href="#"><svg class="ic ic-20 ic-bold" aria-hidden="true"><use href="#i-usage"/></svg><span class="grow">Využití</span><svg class="ic ic-20 chev" aria-hidden="true"><use href="#i-next"/></svg></a>
+    <button class="ll-line" type="button"><svg class="ic ic-20" aria-hidden="true"><use href="#i-logout"/></svg><span class="grow">Odhlásit se</span></button>
+  </div>
+</div></section>
+<div class="ll-status"><span class="ll-pill ll-pill-low ll-glass footnote"><svg class="ic ic-16 ic-bold" aria-hidden="true"><use href="#i-signal"/></svg><span>Slabý signál</span></span></div>
+<main class="ll-feed" aria-live="polite">
+  <div class="ll-empty"><svg class="ll-mark" viewBox="192 232 640 520" aria-hidden="true"><path fill-rule="evenodd" d="M392 232 H632 A200 200 0 0 1 832 432 V552 A200 200 0 0 1 632 752 H240 A48 48 0 0 1 192 704 V432 A200 200 0 0 1 392 232 Z M368 444 A32 32 0 0 1 432 444 V540 A32 32 0 0 1 368 540 Z M480 384 A32 32 0 0 1 544 384 V600 A32 32 0 0 1 480 600 Z M592 424 A32 32 0 0 1 656 424 V560 A32 32 0 0 1 592 560 Z" fill="currentColor"/></svg><h2 class="empty-title">Řekni něco</h2></div>
+  <div class="ll-cards">
+    <div class="ll-bubble spk-1" data-id="1"><p><span class="id">id 1</span>Tak jo, pojďme začít. Dneska bychom měli probrat spuštění nové verze.</p></div>
+    <div class="ll-bubble spk-2" data-id="2"><p><span class="id">id 2</span>Jasně. Backend je hotový, zbývá dodělat migraci databáze.</p></div>
+    <div class="ll-bubble spk-1" data-id="1"><p><span class="id">id 1</span>A kdy to stihneš?</p></div>
+    <div class="ll-bubble spk-3" data-id="3"><p><span class="id">id 3</span>Já bych řekl, že do čtvrtka, pokud nevyskočí nic nečekaného.</p></div>
+    <div class="ll-bubble spk-4" data-id="4"><p><span class="id">id 4</span>Z designu máme všechno předané, takže tady nic nebrzdí.</p></div>
+    <div class="ll-bubble spk-2" data-id="2"><p><span class="id">id 2</span>Potřebuju ještě ověřit,<span class="is-partial"> jestli testovací data odpovídají</span></p></div>
+  </div>
+</main>
+<div class="ll-dock ll-glass">
+  <section class="ll-speakers" aria-label="Výběr mluvčích">
+    <header><h2 class="callout">Kdo se zobrazuje</h2><button type="button" disabled>Všichni</button></header>
+    <ul>
+      <li data-id="1" data-hidden="0"><label><span class="color spk-1"></span><span class="callout">id 1</span><span class="last footnote">A kdy to stihneš?</span><button class="ll-switch" type="button" role="switch" aria-checked="true" aria-label="Zobrazit id 1"></button></label></li>
+      <li data-id="2" data-hidden="0"><label><span class="color spk-2"></span><span class="callout">id 2</span><span class="last footnote">jestli testovací data odpovídají</span><button class="ll-switch" type="button" role="switch" aria-checked="true" aria-label="Zobrazit id 2"></button></label></li>
+      <li data-id="3" data-hidden="0"><label><span class="color spk-3"></span><span class="callout">id 3</span><span class="last footnote">pokud nevyskočí nic nečekaného.</span><button class="ll-switch" type="button" role="switch" aria-checked="true" aria-label="Zobrazit id 3"></button></label></li>
+      <li data-id="4" data-hidden="0"><label><span class="color spk-4"></span><span class="callout">id 4</span><span class="last footnote">takže tady nic nebrzdí.</span><button class="ll-switch" type="button" role="switch" aria-checked="true" aria-label="Zobrazit id 4"></button></label></li>
+    </ul>
+    <p class="caption">Když někoho skryješ, skryjí se i nové hlasy.</p>
+  </section>
+  <div class="ll-row">
+    <div class="ll-filter ll-ctl"><svg class="ic" aria-hidden="true"><use href="#i-filter"/></svg><div class="ll-meter" style="--p:35%;--lvl:82.5198%"><span class="lvl"></span><input class="ll-range" type="range" min="0" max="100" value="35" aria-label="Citlivost mikrofonu"></div><span class="val footnote">-45 dB</span></div>
+    <div class="ll-latency ll-ctl footnote" title="Od slova po text">480 ms</div>
+  </div>
+  <div class="ll-row">
+    <div class="ll-step ll-ctl" role="group" aria-label="Velikost písma"><button type="button" data-d="-2" aria-label="Zmenšit písmo přepisu"><span class="a-sm">A</span></button><span class="sep"></span><button type="button" data-d="2" aria-label="Zvětšit písmo přepisu"><span class="a-lg">A</span></button></div>
+    <button class="ll-spkbtn ll-ctl" type="button" aria-label="Výběr mluvčích" aria-expanded="false" data-filtered="0" data-talking="0"><svg class="ic ic-bold when-closed" aria-hidden="true"><use href="#i-users"/></svg><span class="count">4/4</span><svg class="ic ic-bold when-open" aria-hidden="true"><use href="#i-x"/></svg><span class="ll-dot"></span></button>
+    <button class="ll-start" type="button" data-state="recording"><span class="is-idle"><svg class="ic ic-20" aria-hidden="true"><use href="#i-mic"/></svg>Start</span><span class="is-connecting"><svg class="ic ic-20 ll-spin" aria-hidden="true"><use href="#i-loader"/></svg></span><span class="is-recording"><svg class="ic ic-20 ic-fill" aria-hidden="true"><use href="#i-stop"/></svg>Stop</span></button>
+  </div>
+</div>
+</div></div></div><script>
+document.querySelectorAll('[data-demo]').forEach(function(root){
+  var $=function(s){return root.querySelector(s)}, $$=function(s){return Array.prototype.slice.call(root.querySelectorAll(s))};
+  var html=document.documentElement, feed=$('.ll-feed'), gear=$('.ll-gear'), spk=$('.ll-spkbtn'), start=$('.ll-start'), meter=$('.ll-meter'), range=$('.ll-range');
+  function bottom(){ if(feed) feed.scrollTop=feed.scrollHeight }
+  function panel(p){ root.dataset.panel=p; if(gear) gear.setAttribute('aria-expanded',String(p==='settings')); if(spk) spk.setAttribute('aria-expanded',String(p==='speakers')) }
+  function toggle(p){ panel(root.dataset.panel===p?'':p) }
+  function on(el){ return el.getAttribute('aria-checked')==='true' }
+  function set(el,v){ el.setAttribute('aria-checked',String(v)) }
+  if(gear) gear.addEventListener('click',function(){toggle('settings')});
+  if(spk) spk.addEventListener('click',function(){toggle('speakers')});
+  if(feed) feed.addEventListener('click',function(){panel('')});
+
+  // settings: locked while a session runs, only the theme can change any time
+  function lock(v){ root.dataset.locked=v?'1':'0'; $$('[data-lock]').forEach(function(b){b.disabled=v}) }
+  function modified(){ var c=$('.ll-choice [aria-pressed="true"]'); if(gear&&c) gear.dataset.modified=(on($('[data-set=noise]'))||!on($('[data-set=strict]'))||c.textContent!=='60')?'1':'0' }
+  $$('[data-set]').forEach(function(sw){ if(sw.dataset.set==='theme') set(sw,html.getAttribute('data-theme')!=='light');
+    sw.addEventListener('click',function(){ var v=!on(sw); set(sw,v);
+      if(sw.dataset.set==='theme'){ html.setAttribute('data-theme',v?'dark':'light'); document.querySelectorAll('[data-set=theme]').forEach(function(x){set(x,v)}) }
+      if(sw.dataset.set==='signal') root.dataset.signal=v?'low':'ok';
+      modified() }) });
+  $$('.ll-choice button').forEach(function(b){b.addEventListener('click',function(){$$('.ll-choice button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});modified()})});
+
+  // speakers: hiding is only a view on the transcript
+  function speakers(){ var rows=$$('.ll-speakers li'), shown=0, talking=false;
+    rows.forEach(function(li){ var v=on(li.querySelector('.ll-switch')), id=li.dataset.id; if(v) shown++; li.dataset.hidden=v?'0':'1';
+      if(!v&&id===root.dataset.talking) talking=true;
+      $$('.ll-bubble[data-id="'+id+'"]').forEach(function(c){c.hidden=!v}) });
+    var f=shown<rows.length; spk.dataset.filtered=f?'1':'0'; spk.querySelector('.count').textContent=shown+'/'+rows.length;
+    spk.dataset.talking=f&&talking&&start.dataset.state==='recording'?'1':'0'; $('.ll-speakers header button').disabled=!f; bottom() }
+  $$('.ll-speakers .ll-switch').forEach(function(sw){sw.addEventListener('click',function(){set(sw,!on(sw));speakers()})});
+  if($('.ll-speakers')) $('.ll-speakers header button').addEventListener('click',function(){$$('.ll-speakers .ll-switch').forEach(function(sw){set(sw,true)});speakers()});
+
+  if(start) start.addEventListener('click',function(){ var s=start.dataset.state;
+    if(s==='connecting') return;
+    if(s==='recording'){ start.dataset.state='idle'; lock(false); if($('.ll-speakers')) speakers(); return }
+    panel(''); start.dataset.state='connecting'; start.disabled=true; lock(true);
+    setTimeout(function(){ start.disabled=false; start.dataset.state='recording'; root.dataset.empty='0'; spk.disabled=false; $('.ll-latency').textContent='480 ms';
+      if($('.ll-speakers')){ $$('.ll-speakers .ll-switch').forEach(function(sw){set(sw,true)}); speakers() } },900) });
+
+  var ts=19;
+  $$('.ll-step button').forEach(function(b){b.addEventListener('click',function(){ ts=Math.max(15,Math.min(27,ts+(+b.dataset.d))); root.style.setProperty('--ts',ts+'px');
+    $$('.ll-step button').forEach(function(x){x.disabled=(+x.dataset.d<0&&ts<=15)||(+x.dataset.d>0&&ts>=27)}); bottom() })});
+
+  // slider position -> threshold: -50..-8 dB, the quiet end stretched (square)
+  function level(){ var p=range.value/100; meter.style.setProperty('--p',range.value+'%'); $('.ll-filter .val').textContent=p?Math.round(-50+42*p*p)+' dB':'Vyp' }
+  if(range){ range.addEventListener('input',level); level() }
+  var calm=matchMedia('(prefers-reduced-motion: reduce)');
+  if(meter&&start) setInterval(function(){ if(start.dataset.state!=='recording') meter.style.setProperty('--lvl','0%'); else if(!calm.matches) meter.style.setProperty('--lvl',(Math.random()<.2?10+Math.random()*15:45+Math.random()*45).toFixed(1)+'%') },120);
+  if($('.ll-speakers')) speakers();
+  bottom();
+});
+</script></body></html>
