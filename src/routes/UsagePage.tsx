@@ -24,7 +24,7 @@ const CZECH_MONTHS = [
   "Červenec", "Srpen", "Září", "Říjen", "Listopad", "Prosinec"
 ];
 
-/** 44px icon button inside a glass header pill (same as AppHeader). */
+/** 44px icon button inside a glass header pill. */
 const headerIconClassName =
   "grid size-11 place-items-center rounded-full text-ink focus-ring disabled:opacity-50";
 

@@ -5,12 +5,12 @@ import { useSonioxKeyPrefetch } from "./useSonioxKeyPrefetch";
 import { supabase } from "../lib/supabase";
 import {
   SONIOX_API_KEY_PROTOCOL,
+  SONIOX_CONTROL_TOKENS,
   SONIOX_LANGUAGE_HINTS,
   SONIOX_MODEL,
   SONIOX_NUM_CHANNELS,
   SONIOX_SESSION_EXPIRED_ERROR_TYPE,
   SONIOX_WEBSOCKET_URL,
-  SONIOX_ENDPOINT_TOKEN,
   type SonioxSessionConfig,
   type SonioxWebSocketMessage,
   type SonioxToken,
@@ -33,11 +33,12 @@ import {
   type AudioQualityMode,
 } from "../audio/constants";
 import { DEFAULT_TUNING, type TuningSettings } from "../lib/tuning";
-import {
-  SessionLatencyTracker,
-  type LatencySnapshot,
-} from "../lib/latencyStats";
-import type { AudioCaptureError, AudioCaptureStatus } from "../audio/types";
+import { SessionLatencyTracker } from "../lib/latencyStats";
+import type {
+  AudioCaptureError,
+  AudioCaptureStatus,
+  MicInfo,
+} from "../audio/types";
 
 
 export type TranscriptionStatus =
@@ -56,13 +57,13 @@ interface UseSonioxTranscriptionResult {
   setSpeakerFilter: (filter: SpeakerFilter) => void;
   error: string | null;
   audioError: AudioCaptureError | null;
-  /** Native mic sample rate (Hz) while recording — diagnostics only. */
-  nativeSampleRate: number | null;
+  /** Mic in use, see `useAudioCapture`. */
+  mic: MicInfo | null;
   /**
-   * Latency measured during the current/last session (refreshed ~1x/s, kept
-   * after Stop so it can be read) — diagnostics for the test build only.
+   * Median word -> text delay (ms) of the current/last session. Refreshed
+   * ~1x/s, kept after Stop so it can be read.
    */
-  latency: LatencySnapshot | null;
+  latencyMs: number | null;
   /**
    * `audioQualityMode` ("normal" by default, or "low_bandwidth" for weak
    * signal networks — see AUDIO_QUALITY_* in ../audio/constants.ts) is
@@ -99,9 +100,9 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
   );
   const [error, setError] = useState<string | null>(null);
   const [micLevelDb, setMicLevelDb] = useState(NOISE_GATE_LEVEL_METER_MIN_DB);
-  const [latency, setLatency] = useState<LatencySnapshot | null>(null);
+  const [latencyMs, setLatencyMs] = useState<number | null>(null);
 
-  // Refs, not state: updated on every chunk/message, published to `latency`
+  // Refs, not state: updated on every chunk/message, published to `latencyMs`
   // only once a second so measuring doesn't cause extra renders.
   const latencyTrackerRef = useRef<SessionLatencyTracker | null>(null);
   const latencyIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -174,7 +175,7 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
     }
     // Last reading stays on screen after Stop (until the next Start).
     if (latencyTrackerRef.current) {
-      setLatency(latencyTrackerRef.current.snapshot());
+      setLatencyMs(latencyTrackerRef.current.wordToTextMs());
     }
     const socket = socketRef.current;
     if (socket) {
@@ -208,8 +209,10 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
     const durationSeconds = durationMs / 1000;
     startTimeRef.current = null; // Clear to prevent double logging
 
-    // $0.037846 total cost / 0.46 hours = $0.0822739 USD/hour
-    const COST_PER_HOUR = 0.0822739;
+    // Soniox list price for stt-rt-v6 (soniox.com/pricing, 2026-12-28), USD.
+    // About half is for the open stream, half for the recognized text, so a
+    // session with long pauses really costs less than this estimate.
+    const COST_PER_HOUR = 0.12;
     const costUsd = (durationSeconds / 3600) * COST_PER_HOUR;
 
     if (user?.id && durationSeconds >= 1) {
@@ -285,7 +288,7 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
    * suspend the AudioContext (no more audio sent, see useAudioCapture's own
    * visibilitychange handling) while our keepalive pings and the WS itself
    * keep the session alive server-side, silently burning Soniox
-   * credit/session time until the 30-minute `max_session_duration_seconds`
+   * credit/session time until the 60-minute `max_session_duration_seconds`
    * cutoff (see soniox-token Edge Function) — exactly the "phantom long
    * session" behavior reported in usage stats. Reusing `stop()` (rather
    * than a bespoke cleanup) keeps this on the same, already-correct code
@@ -341,16 +344,13 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
     setSpeakerFilter(null);
     setStatus("connecting");
 
-    // Fresh measurement per session; the clock starts at the tap.
-    const latencyTracker = new SessionLatencyTracker(
-      tuning.chunkMs,
-      performance.now(),
-    );
+    // Fresh measurement per session.
+    const latencyTracker = new SessionLatencyTracker(tuning.chunkMs);
     latencyTrackerRef.current = latencyTracker;
-    setLatency(null);
+    setLatencyMs(null);
     if (latencyIntervalRef.current) clearInterval(latencyIntervalRef.current);
     latencyIntervalRef.current = setInterval(() => {
-      setLatency(latencyTracker.snapshot());
+      setLatencyMs(latencyTracker.wordToTextMs());
     }, 1000);
 
     try {
@@ -389,17 +389,11 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
           // Strict Czech is on by default; the panel can turn it off for
           // conversations with English (see strictLanguageHints in lib/tuning.ts).
           language_hints_strict: tuning.strictLanguageHints,
+          // No endpoint detection on purpose: it only makes text final sooner
+          // (not appear sooner) and lowers diarization accuracy.
           enable_speaker_diarization: true,
-          ...(tuning.endpointDetection
-            ? {
-                enable_endpoint_detection: true,
-                max_endpoint_delay_ms: tuning.endpointDelayMs,
-                endpoint_sensitivity: tuning.endpointSensitivity,
-              }
-            : {}),
         };
         socket.send(JSON.stringify(config));
-        latencyTracker.onConfigSent(performance.now());
         isSessionConfiguredRef.current = true;
 
         for (const chunk of pendingChunksRef.current) {
@@ -445,15 +439,10 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
           return prev;
         });
 
-        // Drop endpoint markers — control tokens, not speech.
         const tokens = (message.tokens ?? []).filter(
-          (t) => t.text !== SONIOX_ENDPOINT_TOKEN,
+          (t) => !SONIOX_CONTROL_TOKENS.has(t.text),
         );
-        latencyTracker.onMessage(
-          receivedAt,
-          tokens,
-          message.total_audio_proc_ms,
-        );
+        latencyTracker.onMessage(receivedAt, tokens);
         const newFinalTokens = tokens.filter((t) => t.is_final);
         const nonFinalTokens = tokens.filter((t) => !t.is_final);
 
@@ -532,8 +521,8 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
     setSpeakerFilter,
     error,
     audioError: audioCapture.error,
-    nativeSampleRate: audioCapture.nativeSampleRate,
-    latency,
+    mic: audioCapture.mic,
+    latencyMs,
     start,
     stop,
     micLevelDb,

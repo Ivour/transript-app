@@ -15,8 +15,12 @@ interface SpeakerButtonProps {
 }
 
 /**
- * Header button for choosing who is shown: "Všichni", or "2/7" (shown/all)
+ * Dock button for choosing who is shown: "Všichni", or "2/7" (shown/all)
  * while somebody is hidden. The dot says a hidden speaker is talking.
+ *
+ * Always rendered and with a fixed width: Stop is right next to it and must
+ * not move under the finger when a second speaker appears (or disappears,
+ * when Soniox takes an id back) or when the label changes.
  */
 export function SpeakerButton({
   speakers,
@@ -26,12 +30,15 @@ export function SpeakerButton({
   onClick,
 }: SpeakerButtonProps) {
   const shownCount = speakers.filter((speaker) => speaker.isVisible).length;
+  // With a single speaker there is nobody to choose from.
+  const isDisabled = speakers.length < 2;
   const Icon = isOpen ? X : Users;
 
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={isDisabled}
       aria-expanded={isOpen}
       aria-label={
         isFiltered
@@ -39,7 +46,7 @@ export function SpeakerButton({
           : "Výběr mluvčích, zobrazeni všichni"
       }
       className={cn(
-        "glass relative flex h-11 items-center gap-1.5 rounded-full px-3 text-footnote font-semibold whitespace-nowrap tabular-nums focus-ring",
+        "relative flex h-12 w-25 flex-none items-center justify-center gap-1.5 rounded-full bg-glass-strong text-footnote font-semibold whitespace-nowrap tabular-nums focus-ring disabled:opacity-50",
         isFiltered ? "text-brand-ink" : "text-ink",
       )}
     >
@@ -60,10 +67,11 @@ interface SpeakerPanelProps {
 }
 
 /**
- * List under the header with a switch per Soniox speaker id. The last words
+ * List inside the dock with a switch per Soniox speaker id. The last words
  * (hidden speakers included) are what tells a TV from a person, an id alone
- * says nothing. Drops down over the older text, so the newest text at the
- * bottom stays readable while choosing.
+ * says nothing. The dock is bottom-anchored and grows upwards, so the button
+ * stays under the thumb; the newest text is covered while choosing (kept
+ * simple on purpose, the transcript doesn't move).
  */
 export const SpeakerPanel = memo(function SpeakerPanel({
   speakers,
@@ -74,7 +82,7 @@ export const SpeakerPanel = memo(function SpeakerPanel({
   return (
     <section
       aria-label="Výběr mluvčích"
-      className="glass absolute inset-x-4 top-[calc(var(--safe-top)+--spacing(14))] z-20 flex max-h-[45dvh] flex-col overflow-hidden rounded-lg"
+      className="flex max-h-[45dvh] flex-col overflow-hidden rounded-(--dock-inner-radius) bg-glass-strong"
     >
       <div className="flex h-12 flex-none items-center justify-between pr-2 pl-4">
         <h2 className="text-callout font-semibold text-ink">

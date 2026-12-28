@@ -12,7 +12,7 @@ export const TARGET_SAMPLE_RATE = 16_000;
 
 /**
  * "Weak signal" mode — see `useSonioxTranscription`'s `start(audioQualityMode)`
- * and the switch on `TranscribePage`. Must be chosen BEFORE connecting
+ * and the switch in `SettingsPanel`. Must be chosen BEFORE connecting
  * (it's baked into the Soniox session config sent once at WS open, and
  * into the AudioWorkletNode's `processorOptions` at construction) — no
  * live mid-session switching, unlike the noise gate.
@@ -58,7 +58,8 @@ export const AUDIO_QUALITY_FORMAT: Record<AudioQualityMode, "pcm_s16le" | "pcm_m
 export const CHUNK_DURATION_MS = 60;
 
 /**
- * Default for the browser's built-in voice processing in getUserMedia: OFF.
+ * The browser's built-in voice processing in getUserMedia: OFF. Always sent
+ * explicitly: leaving a constraint out means the browser default, usually on.
  * - Echo cancellation: the app plays nothing back, so there is no echo to
  *   remove; on iOS it switches the mic into "voice processing" mode tuned
  *   for phone calls, which changes the voice's timbre.
@@ -66,8 +67,8 @@ export const CHUNK_DURATION_MS = 60;
  *   suppressor adds artifacts and mutes quieter voices. Both hurt the fine
  *   voice characteristics diarization relies on (two similar voices were
  *   merged into one speaker).
- * Not verified in a loud venue or with a Rode mic: the test build's tuning
- * panel (`TuningPanel`, `lib/tuning.ts`) can turn them on for comparison.
+ * Noise suppression is only the default, `SettingsPanel` can turn it on (not
+ * verified in a loud venue or with a Rode mic). Echo cancellation is fixed.
  */
 export const MIC_ECHO_CANCELLATION = false;
 export const MIC_NOISE_SUPPRESSION = false;
@@ -79,8 +80,7 @@ export const MIC_NOISE_SUPPRESSION = false;
  * as the people talking — Soniox then transcribes them and hands out extra
  * speaker ids. Soniox needs no level normalization. Trade-off: a quiet, more
  * distant voice (friend across the table while the Rode is clipped on the
- * user) is not boosted either. Test panel keeps "výchozí" (browser default)
- * and "zap" for comparison.
+ * user) is not boosted either. Fixed, not in the settings (2026-12-28).
  */
 export const MIC_AUTO_GAIN_CONTROL = false;
 

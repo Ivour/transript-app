@@ -38,7 +38,7 @@ export default function LevelFilter({
   } as CSSProperties;
 
   return (
-    <div className="flex h-12 items-center gap-3 rounded-full bg-glass-strong px-4 text-ink">
+    <div className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-glass-strong px-4 text-ink">
       <ListFilter className="size-5.5 flex-none" />
       <div className="ll-meter" style={meterStyle}>
         <span className="ll-meter-level" />

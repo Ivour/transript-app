@@ -4,10 +4,9 @@ import { supabase } from "./supabase";
  * Soniox realtime STT — shared types, constants and the thin client used to
  * obtain a short-lived API key via the Supabase Edge Function.
  *
- * The actual WebSocket connection + audio capture pipeline will live in a
- * dedicated hook (e.g. `src/hooks/useSonioxTranscription.ts`) — not
- * implemented yet. This module only defines the data contracts and the
- * Edge Function call, per .clinerules sections 3 & 4.
+ * The WebSocket connection and the audio pipeline live in
+ * `src/hooks/useSonioxTranscription.ts`. This module only defines the data
+ * contracts and the Edge Function call, per .clinerules sections 3 & 4.
  */
 
 // --- Constants ---------------------------------------------------------
@@ -71,9 +70,6 @@ export interface SonioxSessionConfig {
   language_hints: string[];
   enable_speaker_diarization: boolean;
   language_hints_strict?: boolean;
-  enable_endpoint_detection?: boolean;
-  max_endpoint_delay_ms?: number;
-  endpoint_sensitivity?: number;
 }
 
 /** A single recognized token as streamed back by Soniox. */
@@ -90,8 +86,6 @@ export interface SonioxToken {
 export interface SonioxWebSocketMessage {
   tokens?: SonioxToken[];
   finished?: boolean;
-  /** Audio (ms of the stream) already turned into tokens, final or not. Diagnostics only. */
-  total_audio_proc_ms?: number;
   error_code?: number;
   error_message?: string;
   /**
@@ -105,10 +99,15 @@ export interface SonioxWebSocketMessage {
 }
 
 /**
- * Final token Soniox emits when endpoint detection decides an utterance
- * ended (`enable_endpoint_detection`). A control marker, not speech.
+ * Control markers Soniox mixes into the tokens, not speech. `<fin>` answers
+ * the `finalize` sent on Stop. `<end>` belongs to endpoint detection, which
+ * the app never enables; filtered anyway, since the docs don't state what
+ * leaving `enable_endpoint_detection` out means.
  */
-export const SONIOX_ENDPOINT_TOKEN = "<end>";
+export const SONIOX_CONTROL_TOKENS: ReadonlySet<string> = new Set([
+  "<fin>",
+  "<end>",
+]);
 
 /** `error_type` sent by Soniox when `max_session_duration_seconds` is hit. */
 export const SONIOX_SESSION_EXPIRED_ERROR_TYPE =

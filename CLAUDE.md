@@ -11,7 +11,9 @@ Komunikace s uživatelem česky. Kód, komentáře a commity anglicky, texty v U
 
 ## Priority (v tomto pořadí)
 
-1. **Nízká latence** (od slova po text, a od textu po „finální“).
+1. **Nízká latence** od slova po jeho první text. Rychlost „zčernání“ (kdy se
+   text stane finálním) je vedlejší: 2026-12-28 kvůli tomu uživatel nechal
+   odstranit detekci konce promluvy.
 2. **Přesnost přepisu** a **správná diarizace** (jedna věta = jeden mluvčí).
 3. Spotřeba dat a baterie.
 
@@ -48,13 +50,25 @@ Uživatel je React vývojář (medior), **audio a zpracování signálu nezná**
 - **Staré finální tokeny se záměrně zahazují** (`MAX_FINAL_TOKENS` v
   `lib/transcript.ts`) — čte se jen konec přepisu. Není to bug.
 - **Filtr mluvčích** (od 2026-12-26): zapíná se jen občas, proto je to jedno
-  tlačítko v hlavičce („Všichni“ / „2/7“), které otevře seznam; stálý řádek
-  štítků v docku se zamítl. Výchozí stav je bez filtru. Když je někdo skrytý,
-  každé nové ID ze Sonioxu se skryje samo (televize má víc hlasů). Cena:
-  člověk, který dostane nové ID, zmizí, dokud ho uživatel v seznamu nezapne;
-  upozornění na nový hlas se odstranilo jako zbytečné. Oranžová tečka na
-  tlačítku znamená, že právě mluví někdo skrytý. Filtr se nikam
-  neukládá a každý Start ho vynuluje (Soniox čísluje znovu od 1).
+  tlačítko („Všichni“ / „2/7“), které otevře seznam; stálý řádek štítků se
+  zamítl. Od 2026-12-28 je v docku u palce (dřív v hlavičce) a seznam roste z
+  docku nahoru; že při výběru zakryje nejnovější text, je záměr
+  (jednoduchost). Tlačítko je vidět pořád a má pevnou šířku, aby Stop vedle
+  něj neuhýbal; s jedním mluvčím je neaktivní.
+  - Výchozí stav je bez filtru. Když je někdo skrytý, každé nové ID ze Sonioxu
+    se skryje samo (televize má víc hlasů). Cena: člověk, který dostane nové
+    ID, zmizí, dokud ho uživatel v seznamu nezapne; upozornění na nový hlas se
+    odstranilo jako zbytečné.
+  - Oranžová tečka na tlačítku znamená, že právě mluví někdo skrytý. Filtr se
+    nikam neukládá a každý Start ho vynuluje (Soniox čísluje znovu od 1).
+- **Všechna nastavení jsou pod ozubeným kolem v hlavičce** (`SettingsPanel`,
+  od 2026-12-28), protože se mění málo: potlačení šumu, striktní čeština,
+  velikost chunku, slabý signál, tmavý režim, Využití a odhlášení. Nic se
+  nesbaluje a položky jsou bez vysvětlujících popisků. Oranžová tečka na kole =
+  nastavení se liší od `DEFAULT_TUNING`. Otevřený je vždy nejvýš jeden panel
+  (nastavení, nebo seznam mluvčích) a Start ho zavře.
+- **V docku je jen to, co je potřeba během rozhovoru:** nahoře citlivost a číslo
+  latence, dole velikost písma, mluvčí a Start/Stop.
 - **16 kHz mono `pcm_s16le` stačí.** Nezvyšovat vzorkování ani bitrate,
   spotřeba dat je už teď dost vysoká. Režim slabého signálu = 8 kHz μ-law.
 - **Žádný auto-reconnect.** Při pádu spojení se session ukončí chybou.
@@ -68,18 +82,20 @@ Uživatel je React vývojář (medior), **audio a zpracování signálu nezná**
   běží (potvrdil uživatel 2026-12-26).
 - **Model je napořád `stt-rt-v6`** (rozhodl uživatel 2026-12-26): konstanta
   `SONIOX_MODEL` v `lib/soniox.ts`, bez přepínače a bez jiného modelu.
-- **Detekce konce promluvy zůstává vypnutá** a ruční/periodický `finalize` se
-  nepřidává (zhoršují diarizaci, s kterou je uživatel spokojený).
+- **Detekce konce promluvy v aplikaci není** (2026-12-28 odstraněna i z
+  nastavení) a ruční/periodický `finalize` se nepřidává: zrychlují jen
+  „zčernání“, ne první text, a zhoršují diarizaci, s kterou je uživatel
+  spokojený.
 - **Dohrání konce poslední věty při Stopu se neřeší** (čekání na `finished`).
   Důležité je jen správné zavření session (kredit Sonioxu).
 - **Statistiky `usage_sessions` se nemění**, i když se počítají od první zprávy
   Sonioxu a Soniox účtuje od odeslání konfigurace (čekání na „Povolit“ se
-  ztrácí). `cost_usd` je jen odhad.
+  ztrácí). `cost_usd` je jen odhad (sazba opravena podle ceníku 2026-12-28).
 - **Buffer `pendingChunksRef` zůstává.** Na iPhonu bývá prázdný, ale chrání
   začátek věty, když je mikrofon rychlejší než spojení (desktopový Chromium,
   pomalé spojení, klíč bez prefetche).
-- **Nastavení UI se neukládá** (tmavý režim, velikost písma, citlivost,
-  režim signálu) — po refreshi se vše vrací na výchozí. Nepřidávat
+- **Žádné nastavení se neukládá** (tmavý režim, velikost písma, citlivost,
+  slabý signál ani nastavení přepisu) — po refreshi se vše vrací na výchozí. Nepřidávat
   localStorage.
 - **Přepisy se nikam neukládají.** Jediná DB tabulka je `usage_sessions`.
 - **Auto-stop při odchodu do pozadí** (`visibilitychange`, `pagehide`) chrání
@@ -92,7 +108,7 @@ Uživatel je React vývojář (medior), **audio a zpracování signálu nezná**
   souběžně s mikrofonem) je obvykle otevřený dřív, než přijde první zvuk, takže
   `pendingChunksRef` bývá prázdný; předotevírat spojení před tapem nemá smysl;
   doba do prvního textu závisí i na tom, jak rychle uživatel klepne na
-  „Povolit“ (do měření ve `TuningPanel` se nezapočítává).
+  „Povolit“ (do měření v docku se nezapočítává).
 
 ## Příkazy
 
@@ -142,7 +158,10 @@ s falešnými časovači.
   hodnotou.
 - `usage_sessions` (RLS: každý vidí a zapisuje jen své) se plní při stopu
   nebo neočekávaném ukončení. `cost_usd` je jen odhad z konstanty
-  `COST_PER_HOUR`, ne skutečná fakturace. Čte to `UsagePage` (TanStack Query).
+  `COST_PER_HOUR`, ne skutečná fakturace: 0,12 $/h podle ceníku pro `stt-rt-v6`
+  (ověřeno 2026-12-28, diarizace v ceně). Zhruba polovina je za otevřený stream,
+  polovina za text, takže hodina s pauzami vyjde levněji. Řádky zapsané před
+  touto změnou mají starou sazbu 0,082 $/h. Čte to `UsagePage` (TanStack Query).
 - **Nikdy sám nenasazuj ani nemigruj vzdálený Supabase** (`supabase functions
   deploy`, `db push`, `secrets set`). Změnu připrav a řekni uživateli
   příkaz. Migrace patří do `supabase/migrations`.
@@ -183,27 +202,36 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
 - Noise gate (slider „citlivost“) běží před resamplingem a zeslabuje audio
   k nule; může useknout začátky slov, takže nezvyšovat agresivitu bez
   konzultace.
-- `getUserMedia` má `echoCancellation` a `noiseSuppression` **vypnuté**
-  (`MIC_*` v `audio/constants.ts`): na iOS zapínají voice processing, který
-  mění zabarvení hlasu a zhoršuje diarizaci (dvě podobné ženy se slily).
-  Od 2026-10-11 je vypnuté i `autoGainControl` (`MIC_AUTO_GAIN_CONTROL`,
-  rozhodl uživatel): v pauzách by zesilovalo hluk a vedlejší stůl. Cena:
-  tichý vzdálený hlas se nezesílí. Neověřeno v hlučném prostředí a s Rode,
-  k porovnání slouží ladicí panel (viz níže, u AGC i „výchozí“ =
-  prohlížeč).
-- **Ladicí panel** (`TuningPanel`, `lib/tuning.ts`; od 2026-10-11 ve všech
-  buildech, rozhodl uživatel, `VITE_APP_ENV` se už nečte): přepínače pro detekci konce promluvy, ozvěnu, šum,
-  automatickou hlasitost a velikost chunku, plus diagnostika (vzorkování
-  mikrofonu, surové ID mluvčího ze Sonioxu) a měření latence (slovo → text,
-  slovo → finál, záseky, `lib/latencyStats.ts`; čísla zůstanou po Stopu na
-  obrazovce). „Slovo → text“ stojí na časech slov od Sonioxu. Přepínač
-  „Jen čeština (striktně)“ (`language_hints_strict`) je výchozí zapnutý
-  (přesnější čeština); vypíná se pro rozhovory s angličtinou, cizí věty se pak
-  píšou v původním jazyce. Diarizace je vždy zapnutá. Dočasné měření pro test
-  v6 („začátek řeči → text“, „model drží zpět“) a přepínač mluvčích se
-  2026-11-19 odstranily. Hodnoty se čtou při Startu, neukládají se; mezi měřeními se
-  proto nic neobnovuje, stačí Stop, přepnout a znovu Start. Každé načtení
-  stránky začíná s `DEFAULT_TUNING`.
+- `getUserMedia` má `echoCancellation`, `noiseSuppression` i `autoGainControl`
+  **vypnuté** (`MIC_*` v `audio/constants.ts`). První dvě na iOS zapínají voice
+  processing, který mění zabarvení hlasu a zhoršuje diarizaci (dvě podobné ženy
+  se slily). Automatická hlasitost je vypnutá od 2026-10-11 (rozhodl uživatel):
+  v pauzách by zesilovala hluk a vedlejší stůl. Cena: tichý vzdálený hlas se
+  nezesílí. Neověřeno v hlučném prostředí a s Rode.
+  - V nastavení jde zapnout jen potlačení šumu. Přepínače ozvěny a automatické
+    hlasitosti se 2026-12-28 odstranily (uživatel je nepoužívá), obojí se ale
+    musí dál posílat výslovně jako `false`, jinak je prohlížeč zapne.
+- **Nastavení přepisu** (`SettingsPanel`, `lib/tuning.ts`; ve všech buildech,
+  rozhodl uživatel, `VITE_APP_ENV` se už nečte): potlačení šumu, velikost
+  chunku a „Jen čeština (striktně)“ (`language_hints_strict`). Ta je výchozí
+  zapnutá (přesnější čeština); vypíná se pro rozhovory s angličtinou, cizí věty
+  se pak píšou v původním jazyce. Uživatel si ji 2026-12-28 výslovně nechal.
+  Diarizace je vždy zapnutá. Hodnoty se čtou při Startu, neukládají se; stačí
+  Stop, přepnout a znovu Start. Každé načtení stránky začíná s `DEFAULT_TUNING`.
+- **Latence v docku** (`LatencyBadge` vedle posuvníku citlivosti, rozhodl
+  uživatel 2026-12-28): jen číslo slovo → text (medián) bez popisku, zůstane po
+  Stopu do dalšího Startu. Počítá ji `lib/latencyStats.ts` z časů slov od
+  Sonioxu. Ostatní čísla (záseky, spojení, slovo → finál, p90, „Soniox
+  zaostává“, nejdelší mezera) se odstranila, uživatel je nepotřebuje. Záseky
+  byly ve všech měřeních na iPhonu 0.
+- **Upozornění na jiný mikrofon** (`lib/mic.ts`, od 2026-12-28): telefon se
+  občas sám připojí na uživatelova naslouchadla (zapnutý Bluetooth). Oranžový
+  štítek pod hlavičkou (`WarningPill`, stejný jako „Slabý signál“) se ukáže jen
+  tehdy, když název není mezi známými (iPhone, iPad, MacBook, Rode), obsahuje
+  „Bluetooth“, nebo je frekvence pod 44,1 kHz; jinak se o mikrofonu nepíše nic.
+  Samotná frekvence nestačí, novější Bluetooth může hlásit 48 kHz. Mikrofon se
+  čte jednou při Startu, připojení během přepisu se nepozná. Názvy pro Rode jsou
+  odhad, s naslouchadly a Rode neověřeno.
 - Wake Lock se drží během přepisu (`useWakeLock`).
 
 ## Soniox session
@@ -215,24 +243,21 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
 - **Žádný parametr Sonioxu nezkracuje dobu do prvního (nefinálního) textu**
   (dokumentace prošlá 2026-11-16). Laditelné je jen „zčernání“ (`endpoint_*`,
   `finalize`).
-- **Detekce konce promluvy** (`endpointDetection` v `DEFAULT_TUNING`,
-  `lib/tuning.ts`) zrychluje „zčernání“ textu, ale podle dokumentace snižuje
-  přesnost diarizace: stejný člověk dostával v další větě nového mluvčího.
-  Je **vypnutá**; zapnutí je trade-off latence a diarizace (při zapnutí se
-  použije `max_endpoint_delay_ms` 2000, `endpoint_sensitivity` −0,5).
-  Ostatní Soniox parametry diarizace nemá, počet mluvčích ani práh
-  podobnosti hlasů se nastavit nedá. Token `<end>` se filtruje. `endpoint_sensitivity` a
-  `endpoint_latency_adjustment_level` v6 umí; záporná citlivost se
-  nedoporučuje, když je úroveň > 0 (nastavení se pak vzájemně ruší).
-  Změřeno (2026-10): zapnutá detekce nezrychlila ani první text (611 vs
-  610 ms), ani „zčernání“ souvislé řeči jednoho mluvčího (4,7 s v obou
-  případech). Soniox větu uzavře až při pauze nebo střídání mluvčích; v
-  monologu bez pauz se detekce neprojeví.
+- **Detekce konce promluvy** (`enable_endpoint_detection`) se neposílá
+  (výchozí stav dokumentace neuvádí). Podle dokumentace snižuje přesnost
+  diarizace: stejný člověk dostával v další větě nového mluvčího. Změřeno (2026-10):
+  nezrychlila ani první text (611 vs 610 ms), ani „zčernání“ souvislé řeči
+  jednoho mluvčího (4,7 s v obou případech). Soniox větu uzavře až při pauze
+  nebo střídání mluvčích. Řídicí tokeny `<end>` a `<fin>` (odpověď na
+  `finalize` při Stopu) se filtrují (`SONIOX_CONTROL_TOKENS`).
+- Jiné parametry pro diarizaci Soniox nemá, počet mluvčích ani práh podobnosti
+  hlasů se nastavit nedá.
 - **Parametry Sonioxu před změnou ověř v dokumentaci**
   (`https://soniox.com/docs/stt/api-reference/websocket-api`); některé
   parametry jsou jen pro některé modely a jiné je mohou odmítnout chybou 400.
   Nové modely a data vypnutí starých jsou na `https://docs.soniox.com/stt/models`.
-- Diarizace v UI: barva (a štítek „Mluvčí N“) se přiděluje jednou za session
+- Diarizace v UI: mluvčí se pozná podle barvy okraje a malého „id N“ (surové
+  číslo ze Sonioxu) v bublině i v seznamu. Barva se přiděluje jednou za session
   (`SpeakerRegistry` v `lib/transcript.ts`), ořez tokenů ji nemění.
   Barev je 10 (`SPEAKER_BORDERS`, rozhodl uživatel 2026-12-26). Nové ID
   dostane nejdéle nepoužitou (LRU), aby jedenácté ID (hluk, vedlejší stůl)
@@ -256,36 +281,46 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
   vždy správně zavřela.
 - **Soniox účtuje celou dobu otevřeného streamu, ne jen zpracovaný zvuk**
   (dokumentace, stránka o keepalive), včetně prostojů s keepalive. Otevřený
-  WebSocket bez mikrofonu tedy stojí kredit (~0,12 $/h, strop 60 min z
+  WebSocket bez mikrofonu tedy stojí kredit (~0,06 $/h i bez řeči, strop 60 min z
   `MAX_SESSION_DURATION_SECONDS`). Proto je důležité zavřít socket při selhání
   mikrofonu, při Stopu před dokončením startu a při novém Startu
   (`sessionIdRef` a zrušení časovače ve `start`/`stop`, hotovo, na iPhonu
   odzkoušeno 2026-10-10).
 - **Klíč jde se spojením, přes seznam protokolů WebSocketu** (od 2026-12-22):
   `new WebSocket(url, ["soniox-api-key", klíč])`, v úvodní zprávě `api_key`
-  není. Starý způsob (jen `api_key` v úvodní zprávě) Soniox od 15. 1. 2027
+  není. Nasazeno. Starý způsob (jen `api_key` v úvodní zprávě) Soniox od 15. 1. 2027
   odmítne, nevracet. Neplatný klíč nezruší otevření spojení, chyba 401 přijde
   jako zpráva. Funguje jen s dočasnými klíči ve formátu `snx_temp_…` (starší
   `temp:` formát jen v hlavičce `Authorization`, kterou prohlížeč nenastaví).
 
-## Otevřené úkoly (stav k 2026-12-26)
+## Otevřené úkoly (stav k 2026-12-28)
 
-Podrobnosti, postup zkoušek a výsledky měření jsou ve `VYLEPSENI.md`.
+Nasazené je všechno kromě změn z 2026-12-28 (nastavení v hlavičce, mluvčí a
+latence v docku, upozornění na mikrofon, filtr `<fin>`, cena 0,12 $/h).
 
-1. **Nasadit před 15. 1. 2027** (klíč Sonioxu v protokolu WebSocketu; na
-   localhostu funguje).
-2. **Zkouška na iPhonu** podle seznamu ve `VYLEPSENI.md`: klíč, rozlišení
-   mluvčích naživo, výběr mluvčích s televizí, baterie.
-3. **Slité hlasy:** ve Vivaldi na Macu Soniox 2026-12-26 občas sloučil muže a
-   ženu pod jedno ID. Aplikace ID jen zobrazuje (ověřeno), rozhodne iPhone.
-4. **Měření v hluku / s Rode** a podle přepisu rozhodnout o potlačení šumu,
-   ozvěny a automatické hlasitosti.
-5. Známá drobnost: Stop uprostřed promptu na mikrofon může po povolení ukázat
-   zbytečnou chybu mikrofonu.
+1. **Zkouška dnešních změn na iPhonu:** nastavení se vejde nad dock, citlivost jde
+   nastavit palcem i s kratším posuvníkem, Stop se nepohne, když přibude druhý
+   mluvčí, a po Stopu není na konci textu `<fin>`.
+2. **Upozornění na mikrofon:** se samotným iPhonem a s Rode se štítek nesmí ukázat
+   (jinak doplnit název do `lib/mic.ts`), s naslouchadly ano.
+3. **Výběr mluvčích s puštěnou televizí** (na iPhonu nevyzkoušeno): jestli lidé
+   nedostávají často nové ID a nemizí, jestli slova nenaskakují později a jestli
+   se dají rozeznat barvy 5–10.
+4. **Slité hlasy:** ve Vivaldi na Macu Soniox 2026-12-26 občas sloučil muže a
+   ženu pod jedno ID. Aplikace ID jen zobrazuje (ověřeno), rozhodne rozhovor
+   naživo na iPhonu.
+   - Jak zjistit příčinu: obnovit stránku (výchozí nastavení; slabý signál,
+     citlivost a potlačení šumu hlasy zkreslují), v DevTools → Network → WS
+     porovnat `"speaker"` u slov obou lidí a stejnou ukázku pustit na webu
+     Sonioxu. Když se slijí i tam, je to modelem.
+5. **Hluk a Rode:** podle přepisu a mluvčích, ne podle čísla latence, rozhodnout o
+   potlačení šumu a ověřit, že se neztrácí tišší vzdálený hlas.
+6. **Baterie** při rozhovoru aspoň 20 minut. Kdyby ubývala moc, začít ukazatelem
+   hlasitosti (překresluje 10× za sekundu celou stránku).
+7. Známá drobnost: Stop uprostřed promptu na mikrofon může po povolení ukázat
+   zbytečnou chybu mikrofonu. Socket se přitom zavře správně.
 
 ## Naměřená latence
-
-Celé tabulky jsou ve `VYLEPSENI.md`.
 
 - **Teď (v6, iPhone, nasazená verze, 2026-12-26): „slovo → text“ ~500 ms.**
   Předtím ~900 ms. Zlepšilo se to v prosinci samo, bez nasazení nové verze,
@@ -295,12 +330,15 @@ Celé tabulky jsou ve `VYLEPSENI.md`.
   nezhoršuje.
 - Podíl naší aplikace je odhadem ~50–70 ms, zbytek je síť (EU ~50 ms, US
   ~125 ms) a model. **V audio pipeline ani v Reactu není co zrychlit.**
-  Rozhodovat podle čísel z panelu, ne podle dojmu.
+  Rozhodovat podle čísla v docku, ne podle dojmu.
 - Benchmark Sonioxu (soniox.com/benchmarks, ~260 ms) měří něco jiného: konec
   promluvy → **finální** text s ručním `finalize`, který je u nás zamítnutý.
-- Velikost chunku nic nezlepšila → nechat 60 ms.
-- „Soniox zaostává“ v panelu je podezřele nízké (nestavět na něm); „slovo →
-  finál“ potřebuje víc měření.
+- Velikost chunku nic nezlepšila (20 ms: 673, 60 ms: 610, 100 ms: 683 ms) →
+  nechat 60 ms.
+- **Jak měřit:** číst stejný text stejným tempem ~1 minutu, začátek ignorovat,
+  měnit vždy jednu věc a každou situaci zkusit 2×. Mezi měřeními Stop, přepnout,
+  Start; obnovení stránky číslo i nastavení smaže. Neměřit s oranžovým štítkem
+  „Mikrofon: …“. Když se číslo zhorší bez nasazení nové verze, je to u Sonioxu.
 
 ## Konvence
 
@@ -317,8 +355,8 @@ Celé tabulky jsou ve `VYLEPSENI.md`.
   `theme.css` (`@theme` statické hodnoty + `@theme inline` barvy). Barvy jen přes tokeny (`bg-canvas`,
   `text-ink`, `border-spk1-border`…), žádné `slate-*`. Motiv řídí
   `data-theme` na `<html>` (výchozí tmavý, `useTheme`), varianta `dark:`
-  na něj reaguje. Sklo (utilita `glass`) jen na hlavičce, docku a kartách na
-  Využití; bubliny přepisu zůstávají plné kvůli čitelnosti (průsvitné se
+  na něj reaguje. Sklo (utilita `glass`) jen na hlavičce, panelu nastavení,
+  štítcích upozornění, docku a kartách na Využití; bubliny přepisu zůstávají plné kvůli čitelnosti (průsvitné se
   zkoušely 2026-10-11, rozdíl skoro nebyl vidět). Režim slabého signálu
   (`data-signal="low"`) mění sklo na plné pozadí. Vědomé odchylky od
   `IMPLEMENT.md`: bez localStorage, bez „Ve frontě“ (appka nemá frontu
@@ -340,10 +378,8 @@ Celé tabulky jsou ve `VYLEPSENI.md`.
   kvůli sdílené složce — uživatel to vědomě neřeší, nasazená appka na iPhonu
   se toho netýká.
 - `.pnpm-store/`, `node_modules/` a `dist/` jsou v `.gitignore`.
-- `.clinerules` je původní soubor z Clinu a **zčásti zastaralý** (tvrdí, že
-  v projektu nemá být DB ani migrace, nezná noise gate ani režim slabého
-  signálu). Tento soubor má přednost. Komentáře v kódu na něj odkazují
-  jako na „.clinerules section N“.
+- Komentáře v kódu občas odkazují na „.clinerules section N“. Byl to původní
+  soubor pravidel z Clinu, **v projektu už není**; platí tento soubor.
 
 ## Probrané nápady (neimplementováno)
 
@@ -356,5 +392,9 @@ Nejsou to rozhodnutí, jen podklad pro další ladění.
   `AudioEncoder` v Safari a přijetí Sonioxem).
 - WebSocket přesunout z hlavního vlákna do Web Workeru (nižší jitter při
   překreslování dlouhého přepisu).
+- Blob URL pro worklet (ušetří jedno síťové načtení při startu) a indikátor
+  špatného spojení podle `socket.bufferedAmount`: nízká priorita.
+- Hlasování o mluvčím po větách se zamítlo: Soniox neposílá jistotu ani druhé
+  nejlepší ID.
 - Soniox `context` (jména, termíny) se zamítlo: uživatel mluví pokaždé s
   někým jiným. Dávalo by smysl jen pro opakující se slova z jeho oboru.

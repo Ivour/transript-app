@@ -5,7 +5,7 @@ import LivelifeMark from "./LivelifeMark";
 
 interface TranscriptViewProps {
   transcript: TranscriptState;
-  /** Test build only: show Soniox's raw speaker id inside the card. */
+  /** Show Soniox's raw speaker id inside the card. */
   showSpeakerId?: boolean;
   /** Speaker filter is on: empty means "all hidden", not "nobody spoke yet". */
   isFiltered?: boolean;

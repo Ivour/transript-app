@@ -4,12 +4,18 @@ import {
   AUDIO_QUALITY_SAMPLE_RATE,
   DEFAULT_AUDIO_QUALITY_MODE,
   DEFAULT_NOISE_GATE_AMOUNT,
+  MIC_AUTO_GAIN_CONTROL,
+  MIC_ECHO_CANCELLATION,
   NOISE_GATE_PARAM_NAME,
   PCM_RECORDER_PROCESSOR_NAME,
   PCM_RECORDER_WORKLET_URL,
   type AudioQualityMode,
 } from "../audio/constants";
-import type { AudioCaptureError, AudioCaptureStatus } from "../audio/types";
+import type {
+  AudioCaptureError,
+  AudioCaptureStatus,
+  MicInfo,
+} from "../audio/types";
 import { DEFAULT_TUNING, type TuningSettings } from "../lib/tuning";
 
 interface UseAudioCaptureOptions {
@@ -31,11 +37,11 @@ interface UseAudioCaptureResult {
   status: AudioCaptureStatus;
   error: AudioCaptureError | null;
   /**
-   * Native sample rate (Hz) the browser runs the AudioContext at (not the
-   * 16 kHz we send). Diagnostics only — shown in the test build, since a
-   * PWA on iPhone has no console. `null` while not recording.
+   * Mic in use, `null` while not recording. Read once at the start (the name
+   * is only available after the user allows the mic), so a device connected
+   * mid-session doesn't show up here.
    */
-  nativeSampleRate: number | null;
+  mic: MicInfo | null;
   /**
    * Starts mic capture. MUST be invoked synchronously from a user gesture
    * (e.g. a button's onClick) — iOS Safari refuses to start/resume an
@@ -83,7 +89,7 @@ export function useAudioCapture({
 }: UseAudioCaptureOptions): UseAudioCaptureResult {
   const [status, setStatus] = useState<AudioCaptureStatus>("idle");
   const [error, setError] = useState<AudioCaptureError | null>(null);
-  const [nativeSampleRate, setNativeSampleRate] = useState<number | null>(null);
+  const [mic, setMic] = useState<MicInfo | null>(null);
 
   const audioContextRef = useRef<AudioContext | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
@@ -124,8 +130,8 @@ export function useAudioCapture({
 
   const stop = useCallback(() => {
     teardown();
+    setMic(null);
     setStatus("idle");
-    setNativeSampleRate(null);
   }, [teardown]);
 
   const start = useCallback(async (
@@ -133,6 +139,7 @@ export function useAudioCapture({
     tuning: TuningSettings = DEFAULT_TUNING,
   ): Promise<boolean> => {
     setError(null);
+    setMic(null);
     setStatus("starting");
 
     try {
@@ -144,7 +151,6 @@ export function useAudioCapture({
       // the audio content itself (safe for diarization accuracy).
       const audioContext = new AudioContext({ latencyHint: "interactive" });
       audioContextRef.current = audioContext;
-      setNativeSampleRate(audioContext.sampleRate);
 
       audioContext.onstatechange = () => {
         if (audioContext.state === "suspended") {
@@ -162,12 +168,10 @@ export function useAudioCapture({
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         audio: {
           channelCount: 1,
-          echoCancellation: tuning.echoCancellation,
+          // Explicit `false`: when left out, the browser turns them on.
+          echoCancellation: MIC_ECHO_CANCELLATION,
+          autoGainControl: MIC_AUTO_GAIN_CONTROL,
           noiseSuppression: tuning.noiseSuppression,
-          // null = leave the browser default (usually on).
-          ...(tuning.autoGainControl !== null && {
-            autoGainControl: tuning.autoGainControl,
-          }),
         },
       });
       mediaStreamRef.current = mediaStream;
@@ -219,6 +223,17 @@ export function useAudioCapture({
 
       sourceNode.connect(workletNode);
 
+      // The context's rate is fixed before the mic opens, the track's may be
+      // missing or not reflect a resampling step: the lower one is the real
+      // quality limit.
+      const [track] = mediaStream.getAudioTracks();
+      setMic({
+        label: track.label,
+        sampleRate: Math.min(
+          audioContext.sampleRate,
+          track.getSettings().sampleRate ?? Infinity,
+        ),
+      });
       setStatus("recording");
       return true;
     } catch (err) {
@@ -273,6 +288,6 @@ export function useAudioCapture({
     };
   }, [teardown]);
 
-  return { status, error, nativeSampleRate, start, stop, setNoiseGateAmount };
+  return { status, error, mic, start, stop, setNoiseGateAmount };
 }
 

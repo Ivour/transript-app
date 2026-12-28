@@ -8,26 +8,31 @@ import RecordButton from "../components/RecordButton";
 import TranscriptView from "../components/TranscriptView";
 import { SpeakerButton, SpeakerPanel } from "../components/SpeakerPicker";
 import LevelFilter from "../components/LevelFilter";
+import LatencyBadge from "../components/LatencyBadge";
 import FontSizeControl from "../components/FontSizeControl";
-import TuningPanel from "../components/TuningPanel";
-import { Moon, Signal, Sun } from "lucide-react";
+import SettingsPanel from "../components/SettingsPanel";
+import WarningPill from "../components/WarningPill";
+import { Mic, Signal } from "lucide-react";
 import {
   DEFAULT_AUDIO_QUALITY_MODE,
   DEFAULT_NOISE_GATE_AMOUNT,
   type AudioQualityMode,
 } from "../audio/constants";
-import { cn } from "../lib/cn";
 import {
   applySpeakerFilter,
   isHiddenSpeakerTalking,
   listSpeakers,
   toggleSpeaker,
 } from "../lib/transcript";
-import { DEFAULT_TUNING, type TuningSettings } from "../lib/tuning";
+import { formatMicName, isExpectedMic } from "../lib/mic";
+import {
+  DEFAULT_TUNING,
+  isTuningModified,
+  type TuningSettings,
+} from "../lib/tuning";
 
-/** Round 48px dock button (theme, weak signal). */
-const roundButtonClassName =
-  "grid size-12 flex-none place-items-center rounded-full bg-glass-strong text-ink focus-ring disabled:opacity-50";
+/** At most one is open: together they would not fit on the screen. */
+type Panel = "settings" | "speakers";
 
 /**
  * Main screen: live diarized transcription. Composes
@@ -43,8 +48,8 @@ export default function TranscribePage() {
     setSpeakerFilter,
     error,
     audioError,
-    nativeSampleRate,
-    latency,
+    mic,
+    latencyMs,
     start,
     stop,
     micLevelDb,
@@ -75,17 +80,20 @@ export default function TranscribePage() {
   const [audioQualityMode, setAudioQualityMode] = useState<AudioQualityMode>(
     DEFAULT_AUDIO_QUALITY_MODE,
   );
-  const canChangeAudioQualityMode = status === "idle" || status === "error";
+  const canChangeSessionSettings = status === "idle" || status === "error";
 
-  // Tuning panel values (session-only, never persisted): every page load
+  // Model/mic settings (session-only, never persisted): every page load
   // starts with DEFAULT_TUNING. Read synchronously in the tap handler.
   const [tuning, setTuning] = useState<TuningSettings>(DEFAULT_TUNING);
 
-  const [isSpeakerPanelOpen, setIsSpeakerPanelOpen] = useState(false);
+  const [openPanel, setOpenPanel] = useState<Panel | null>(null);
+  const togglePanel = (panel: Panel) =>
+    setOpenPanel((prev) => (prev === panel ? null : panel));
 
   const handleStart = () => {
-    // Otherwise it would pop up by itself with the next session's 2nd speaker.
-    setIsSpeakerPanelOpen(false);
+    // Shows the transcript, and the speaker list would otherwise pop up by
+    // itself with the next session's 2nd speaker.
+    setOpenPanel(null);
     void start(audioQualityMode, tuning);
   };
 
@@ -100,7 +108,7 @@ export default function TranscribePage() {
     () => listSpeakers(transcript, speakerFilter),
     [transcript, speakerFilter],
   );
-  const canPickSpeakers = speakers.length > 1;
+  const isSpeakerPanelOpen = openPanel === "speakers" && speakers.length > 1;
   const handleToggleSpeaker = useCallback(
     (speakerId: string) =>
       setSpeakerFilter(toggleSpeaker(speakerFilter, speakers, speakerId)),
@@ -153,47 +161,42 @@ export default function TranscribePage() {
       data-signal={isLowSignal ? "low" : "ok"}
     >
       <AppHeader
-        onSignOut={() => void signOut()}
-        speakerButton={
-          canPickSpeakers && (
-            <SpeakerButton
-              speakers={speakers}
-              isFiltered={speakerFilter !== null}
-              isHiddenTalking={
-                status === "recording" &&
-                isHiddenSpeakerTalking(transcript, speakerFilter)
-              }
-              isOpen={isSpeakerPanelOpen}
-              onClick={() => setIsSpeakerPanelOpen((prev) => !prev)}
-            />
-          )
-        }
+        isSettingsOpen={openPanel === "settings"}
+        isModified={isTuningModified(tuning)}
+        onToggleSettings={() => togglePanel("settings")}
       />
-      {canPickSpeakers && isSpeakerPanelOpen && (
-        <SpeakerPanel
-          speakers={speakers}
-          isFiltered={speakerFilter !== null}
-          onToggle={handleToggleSpeaker}
-          onShowAll={handleShowAllSpeakers}
+      {openPanel === "settings" && (
+        <SettingsPanel
+          tuning={tuning}
+          onTuningChange={setTuning}
+          isLowSignal={isLowSignal}
+          onLowSignalChange={(next) =>
+            setAudioQualityMode(next ? "low_bandwidth" : "normal")
+          }
+          locked={!canChangeSessionSettings}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onSignOut={() => void signOut()}
         />
       )}
 
-      {isLowSignal && (
-        <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--safe-top)+--spacing(14))] z-10 flex justify-center">
-          <span className="glass inline-flex h-8 items-center gap-2 rounded-full px-3 text-footnote text-warn-ink">
-            <Signal className="size-4" strokeWidth={2.4} />
-            Slabý signál
-          </span>
-        </div>
-      )}
+      <div className="pointer-events-none absolute inset-x-4 top-[calc(var(--safe-top)+--spacing(14))] z-10 flex flex-col items-center gap-1.5">
+        {isLowSignal && <WarningPill icon={Signal} text="Slabý signál" />}
+        {mic && !isExpectedMic(mic) && (
+          <WarningPill
+            icon={Mic}
+            text={`Mikrofon: ${formatMicName(mic.label)} · ${Math.round(mic.sampleRate / 1000)} kHz`}
+          />
+        )}
+      </div>
 
       {/* Cards sit at the bottom (TranscriptView's `mt-auto`) and scroll
           under the header and the dock; the padding keeps the newest card
           above the dock. */}
-      {/* Bottom padding = dock height incl. the closed tuning row. */}
+      {/* Bottom padding = dock height without the speaker list. */}
       <main
         ref={mainContainerRef}
-        className="ll-feed flex h-full flex-col overflow-y-auto px-4 pt-[calc(var(--safe-top)+--spacing(25))] pb-[calc(var(--safe-bottom)+--spacing(57))]"
+        className="ll-feed flex h-full flex-col overflow-y-auto px-4 pt-[calc(var(--safe-top)+--spacing(25))] pb-[calc(var(--safe-bottom)+--spacing(42.5))]"
       >
         <TranscriptView
           transcript={visibleTranscript}
@@ -211,52 +214,36 @@ export default function TranscribePage() {
           </p>
         )}
 
-        <TuningPanel
-          tuning={tuning}
-          onChange={setTuning}
-          locked={!canChangeAudioQualityMode}
-          nativeSampleRate={nativeSampleRate}
-          latency={latency}
-        />
+        {isSpeakerPanelOpen && (
+          <SpeakerPanel
+            speakers={speakers}
+            isFiltered={speakerFilter !== null}
+            onToggle={handleToggleSpeaker}
+            onShowAll={handleShowAllSpeakers}
+          />
+        )}
 
-        <LevelFilter
-          amount={noiseGateAmount}
-          onAmountChange={handleNoiseGateAmountChange}
-          micLevelDb={micLevelDb}
-        />
+        <div className="flex items-center gap-2">
+          <LevelFilter
+            amount={noiseGateAmount}
+            onAmountChange={handleNoiseGateAmountChange}
+            micLevelDb={micLevelDb}
+          />
+          <LatencyBadge ms={latencyMs} />
+        </div>
 
         <div className="flex items-center gap-2">
           <FontSizeControl />
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={
-              theme === "dark" ? "Přepnout na světlý motiv" : "Přepnout na tmavý motiv"
+          <SpeakerButton
+            speakers={speakers}
+            isFiltered={speakerFilter !== null}
+            isHiddenTalking={
+              status === "recording" &&
+              isHiddenSpeakerTalking(transcript, speakerFilter)
             }
-            className={roundButtonClassName}
-          >
-            {theme === "dark" ? (
-              <Moon className="size-5.5" />
-            ) : (
-              <Sun className="size-5.5" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              setAudioQualityMode(isLowSignal ? "normal" : "low_bandwidth")
-            }
-            aria-pressed={isLowSignal}
-            disabled={!canChangeAudioQualityMode}
-            aria-label="Režim pro slabý signál (nižší kvalita zvuku, méně dat)"
-            title="Musí se zapnout před spuštěním přepisu"
-            className={cn(
-              roundButtonClassName,
-              isLowSignal && "bg-warn text-on-warn",
-            )}
-          >
-            <Signal className="size-5.5" strokeWidth={2.4} />
-          </button>
+            isOpen={isSpeakerPanelOpen}
+            onClick={() => togglePanel("speakers")}
+          />
           <RecordButton status={status} onStart={handleStart} onStop={stop} />
         </div>
       </div>
