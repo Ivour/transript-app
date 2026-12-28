@@ -66,7 +66,7 @@ Uživatel je React vývojář (medior), **audio a zpracování signálu nezná**
     nikam neukládá a každý Start ho vynuluje (Soniox čísluje znovu od 1).
 - **Všechna nastavení jsou pod ozubeným kolem v hlavičce** (`SettingsPanel`,
   od 2026-12-28), protože se mění málo: potlačení šumu, striktní čeština,
-  velikost chunku, slabý signál, tmavý režim, Využití a odhlášení. Nic se
+  velikost chunku, slabý signál, tmavý režim, Moje slova, Využití a odhlášení. Nic se
   nesbaluje a položky jsou bez vysvětlujících popisků. Oranžová tečka na kole =
   nastavení se liší od `DEFAULT_TUNING`. Otevřený je vždy nejvýš jeden panel
   (nastavení, nebo seznam mluvčích); zavře ho Start i klepnutí na přepis.
@@ -100,7 +100,12 @@ Uživatel je React vývojář (medior), **audio a zpracování signálu nezná**
 - **Žádné nastavení se neukládá** (tmavý režim, velikost písma, citlivost,
   slabý signál ani nastavení přepisu) — po refreshi se vše vrací na výchozí. Nepřidávat
   localStorage.
-- **Přepisy se nikam neukládají.** Jediná DB tabulka je `usage_sessions`.
+- **Přepisy se nikam neukládají.** DB tabulky jsou jen `usage_sessions` a
+  `context_terms`.
+- **Moje slova** (`/words`, rozhodl uživatel 2026-12-28): asi deset výrazů, které
+  Soniox komolí, každý účet má svoje. Jen přidat a smazat, bez úpravy. Je to
+  obyčejná routa jako Využití: odchod na ni přepis ukončí a text zmizí, to je v
+  pořádku. Co nejmíň kódu, nepřidávat limity ani přepínač.
 - **Auto-stop při odchodu do pozadí** (`visibilitychange`, `pagehide`) chrání
   kredit před zapomenutou session.
 - **Ztráta zvuku během přepisu se neřeší** (odpojený Rode, hovor nebo Siri
@@ -168,6 +173,13 @@ s falešnými časovači.
 - **Nikdy sám nenasazuj ani nemigruj vzdálený Supabase** (`supabase functions
   deploy`, `db push`, `secrets set`). Změnu připrav a řekni uživateli
   příkaz. Migrace patří do `supabase/migrations`.
+  - Supabase CLI od verze 3 míří bez dalšího nastavení na lokální databázi (ta tu
+    není, skončí `ECONNREFUSED 127.0.0.1:54322`). Na připojený projekt je potřeba
+    `--remote`: `pnpm dlx supabase db push --remote --dry-run`, pak bez `--dry-run`.
+    U jiných příkazů ověřit cíl v `--help` (část TARGET).
+- `context_terms` (RLS: každý vidí a mění jen své, `user_id` vyplní databáze) čte a
+  mění `useContextTerms`. **Nová tabulka potřebuje v migraci výslovný `grant`** pro
+  `authenticated`: od 2026-10-30 ji Supabase přes API sám nezpřístupní.
 
 ## Audio pipeline
 
@@ -258,6 +270,12 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
   jednoho mluvčího (4,7 s v obou případech). Soniox větu uzavře až při pauze
   nebo střídání mluvčích. Řídicí tokeny `<end>` a `<fin>` (odpověď na
   `finalize` při Stopu) se filtrují (`SONIOX_CONTROL_TOKENS`).
+- **Moje slova** se posílají jako `context.terms` (pole stringů) v úvodní zprávě,
+  prázdný seznam se neposílá vůbec. Start na jejich načtení nečeká, bez nich jede
+  normálně. Je to jen nápověda: Soniox výraz použije, když sedí do věty, a napíše ho
+  přesně tak, jak je uložený. Limit je 8 000 tokenů (~10 000 znaků), delší kontext
+  odmítne chybou. Vliv na latenci dokumentace neuvádí, skloňování řeší jen na
+  angličtině (https://docs.soniox.com/stt/concepts/context, 2026-12-28).
 - Jiné parametry pro diarizaci Soniox nemá, počet mluvčích ani práh podobnosti
   hlasů se nastavit nedá.
 - **Parametry Sonioxu před změnou ověř v dokumentaci**
@@ -310,7 +328,8 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
 ## Otevřené úkoly (stav k 2026-12-28)
 
 Nasazené je všechno kromě změn z 2026-12-28 (nastavení v hlavičce, mluvčí a
-latence v docku, upozornění na mikrofon, filtr `<fin>`, cena 0,12 $/h).
+latence v docku, upozornění na mikrofon, filtr `<fin>`, cena 0,12 $/h, Moje slova).
+Migrace pro Moje slova už v Supabase je (2026-12-28).
 
 1. **Zkouška dnešních změn na iPhonu:** nastavení se vejde nad dock, citlivost jde
    nastavit palcem i s kratším posuvníkem, Stop se nepohne, když přibude druhý
@@ -335,12 +354,14 @@ latence v docku, upozornění na mikrofon, filtr `<fin>`, cena 0,12 $/h).
    (`transition: clip-path 90ms` ve skleněném docku).
 7. **Známé chyby, které se neopravují** (rozhodl uživatel 2026-12-28; zjištěno z
    kódu):
-   - Odchod na Využití nebo odhlášení během přepisu ho ukončí, ale nezapíše do
-     `usage_sessions`.
-   - Odchod na Využití dřív, než po Startu dorazí klíč, může nechat otevřený
-     účtovaný socket (velmi vzácné, klíč se stahuje předem).
+   - Odhlášení během přepisu ho ukončí, ale nezapíše do `usage_sessions` (uživatel
+     už není přihlášený). Odchod na Využití nebo Moje slova se od 2026-12-28 zapíše
+     a zruší i Start, který ještě čeká na klíč (`endSessionOnUnmount`).
    - Zastavení uprostřed promptu na mikrofon může po povolení ukázat zbytečnou
      chybu mikrofonu. Socket se přitom zavře správně.
+8. **Moje slova** (nevyzkoušeno): přečíst text s problémovými slovy před přidáním a po
+   něm, každé 2×. Sledovat skloňování („Novák“ v seznamu, říct „s Novákem“), jestli se
+   slova neobjevují tam, kde nezazněla, a jestli se nezhoršilo číslo latence.
 
 ## Naměřená latence
 
@@ -378,7 +399,7 @@ latence v docku, upozornění na mikrofon, filtr `<fin>`, cena 0,12 $/h).
   `text-ink`, `border-spk1-border`…), žádné `slate-*`. Motiv řídí
   `data-theme` na `<html>` (výchozí tmavý, `useTheme`), varianta `dark:`
   na něj reaguje. Sklo (utilita `glass`) jen na hlavičce, panelu nastavení,
-  štítcích upozornění, docku a kartách na Využití; bubliny přepisu zůstávají plné kvůli čitelnosti (průsvitné se
+  štítcích upozornění, docku a kartách na Využití a Mých slovech; bubliny přepisu zůstávají plné kvůli čitelnosti (průsvitné se
   zkoušely 2026-10-11, rozdíl skoro nebyl vidět). Režim slabého signálu
   (`data-signal="low"`) mění sklo na plné pozadí. Vědomá
   rozhodnutí: bez localStorage, bez „Ve frontě“ (appka nemá frontu
@@ -391,7 +412,7 @@ latence v docku, upozornění na mikrofon, filtr `<fin>`, cena 0,12 $/h).
     `livelife/` (`tokens.json`, `components/bundle.css`, náhledy) a do prohlížeče ji
     poslat, až si o to uživatel řekne. Když změna naopak vznikne v prohlížeči,
     nejdřív stáhnout jeho soubory a nepřepsat je.
-  - V designu je jen hlavní obrazovka, Využití a přihlášení tam záměrně nejsou
+  - V designu je jen hlavní obrazovka, Moje slova, Využití a přihlášení tam záměrně nejsou
     (rozhodl uživatel). `livelife/tokens.css`, `api/` a `manifest.json` jsou
     generované, do prohlížeče se neposílají.
   - **Ikona na ploše iPhonu** (`public/apple-touch-icon.png`) je záměrně jedna a
@@ -433,5 +454,5 @@ Nejsou to rozhodnutí, jen podklad pro další ladění.
   špatného spojení podle `socket.bufferedAmount`: nízká priorita.
 - Hlasování o mluvčím po větách se zamítlo: Soniox neposílá jistotu ani druhé
   nejlepší ID.
-- Soniox `context` (jména, termíny) se zamítlo: uživatel mluví pokaždé s
-  někým jiným. Dávalo by smysl jen pro opakující se slova z jeho oboru.
+- Ze Soniox `context` se používá jen `terms` (Moje slova). `general` a `text` (téma,
+  popis situace) ne: uživatel mluví pokaždé s někým jiným.

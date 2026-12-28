@@ -4,6 +4,7 @@ import LoginPage from "./routes/LoginPage";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import TranscribePage from "./routes/TranscribePage";
 import UsagePage from "./routes/UsagePage";
+import WordsPage from "./routes/WordsPage";
 
 function App() {
   return (
@@ -24,6 +25,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <UsagePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/words"
+            element={
+              <ProtectedRoute>
+                <WordsPage />
               </ProtectedRoute>
             }
           />

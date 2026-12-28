@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { BarChart2, ChevronRight, LogOut } from "lucide-react";
+import { BarChart2, BookA, ChevronRight, LogOut } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import type { Theme } from "../hooks/useTheme";
 import { CHUNK_OPTIONS_MS, type TuningSettings } from "../lib/tuning";
@@ -108,6 +108,11 @@ export default function SettingsPanel({
         </Section>
 
         <Section>
+          <Link to="/words" className={menuRowClassName}>
+            <BookA className="size-5" />
+            <span className="flex-1">Moje slova</span>
+            <ChevronRight className="size-5 text-ink-muted" />
+          </Link>
           <Link to="/usage" className={menuRowClassName}>
             <BarChart2 className="size-5" strokeWidth={2.4} />
             <span className="flex-1">Využití</span>

@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAudioCapture } from "./useAudioCapture";
 import { useAuth } from "./useAuth";
 import { useSonioxKeyPrefetch } from "./useSonioxKeyPrefetch";
@@ -69,10 +76,12 @@ interface UseSonioxTranscriptionResult {
    * signal networks — see AUDIO_QUALITY_* in ../audio/constants.ts) is
    * baked into both the AudioWorklet's output encoding AND the Soniox
    * session config sent once at WS open — cannot be switched mid-session.
+   * The same goes for `contextTerms`, the user's own words for Soniox.
    */
   start: (
     audioQualityMode?: AudioQualityMode,
     tuning?: TuningSettings,
+    contextTerms?: string[],
   ) => Promise<void>;
   stop: () => void;
   /**
@@ -96,6 +105,7 @@ interface UseSonioxTranscriptionResult {
  */
 export function useSonioxTranscription(): UseSonioxTranscriptionResult {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const { takeKey } = useSonioxKeyPrefetch();
   const [status, setStatus] = useState<TranscriptionStatus>("idle");
   const [transcript, setTranscript] = useState<TranscriptState>(
@@ -201,9 +211,9 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
   /**
    * Calculates the just-finished session's duration from `startTimeRef`
    * and logs it to `usage_sessions`. Shared between the manual `stop()`
-   * path and unexpected/server-initiated terminations (e.g. the
-   * `max_session_duration_seconds` cutoff below) so usage stats stay
-   * accurate no matter how the session ended.
+   * path, leaving the page and unexpected/server-initiated terminations
+   * (e.g. the `max_session_duration_seconds` cutoff below) so usage stats
+   * stay accurate no matter how the session ended.
    */
   const logUsageSession = useCallback(() => {
     if (!startTimeRef.current) return;
@@ -229,10 +239,14 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
         .then(({ error }) => {
           if (error) {
             console.error("Failed to log usage session:", error);
+            return;
           }
+          // UsagePage may have loaded its list before this row was saved
+          // (leaving straight to it) or still have it cached.
+          void queryClient.invalidateQueries({ queryKey: ["usage-sessions"] });
         });
     }
-  }, [user]);
+  }, [user, queryClient]);
 
   /**
    * Full cleanup for sessions that end WITHOUT the user pressing stop:
@@ -327,6 +341,7 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
   const start = useCallback(async (
     audioQualityMode: AudioQualityMode = DEFAULT_AUDIO_QUALITY_MODE,
     tuning: TuningSettings = DEFAULT_TUNING,
+    contextTerms: string[] = [],
   ) => {
     const sessionId = ++sessionIdRef.current;
 
@@ -395,6 +410,7 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
           // No endpoint detection on purpose: it only makes text final sooner
           // (not appear sooner) and lowers diarization accuracy.
           enable_speaker_diarization: true,
+          ...(contextTerms.length > 0 && { context: { terms: contextTerms } }),
         };
         socket.send(JSON.stringify(config));
         isSessionConfiguredRef.current = true;
@@ -505,14 +521,21 @@ export function useSonioxTranscription(): UseSonioxTranscriptionResult {
 
 
 
-  useEffect(() => {
-    return () => {
-      if (stopTimeoutRef.current) {
-        clearTimeout(stopTimeoutRef.current);
-      }
-      closeSocket();
-    };
-  }, [closeSocket]);
+  // Leaving the page (to /words, /usage) ends the session; the mic is
+  // released by `useAudioCapture`'s own unmount cleanup.
+  const endSessionOnUnmount = useEffectEvent(() => {
+    // A Start still waiting for the key must not open a socket anymore.
+    sessionIdRef.current++;
+    if (stopTimeoutRef.current) {
+      clearTimeout(stopTimeoutRef.current);
+    }
+    logUsageSession();
+    closeSocket();
+  });
+  // Effect event + no dependencies on purpose: `logUsageSession` changes with
+  // `user`, which gets a new identity on every token refresh. As a dependency
+  // it would run this cleanup, and so kill the session, mid-conversation.
+  useEffect(() => () => endSessionOnUnmount(), []);
 
   const combinedStatus: TranscriptionStatus =
     audioCapture.status === "error" ? "error" : status;

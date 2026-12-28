@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
+import { useContextTerms } from "../hooks/useContextTerms";
 import { useSonioxTranscription } from "../hooks/useSonioxTranscription";
 import { useWakeLock } from "../hooks/useWakeLock";
 import { useTheme } from "../hooks/useTheme";
@@ -86,6 +87,10 @@ export default function TranscribePage() {
   // starts with DEFAULT_TUNING. Read synchronously in the tap handler.
   const [tuning, setTuning] = useState<TuningSettings>(DEFAULT_TUNING);
 
+  // Loaded with the page. Start never waits for them: before they arrive (or
+  // when loading fails) the session simply runs without them.
+  const { terms } = useContextTerms();
+
   const [openPanel, setOpenPanel] = useState<Panel | null>(null);
   const togglePanel = (panel: Panel) =>
     setOpenPanel((prev) => (prev === panel ? null : panel));
@@ -94,7 +99,11 @@ export default function TranscribePage() {
     // Shows the transcript, and the speaker list would otherwise pop up by
     // itself with the next session's 2nd speaker.
     setOpenPanel(null);
-    void start(audioQualityMode, tuning);
+    void start(
+      audioQualityMode,
+      tuning,
+      terms.map(({ term }) => term),
+    );
   };
 
   // Manual speaker filter (hide a TV in the background): only a view on the

@@ -17,7 +17,6 @@ if (!supabaseUrl || !supabaseAnonKey) {
  * - Auth: email/password sign in (no public sign-up).
  * - Edge Functions: minting short-lived Soniox API keys
  *   (see `src/lib/soniox.ts`).
- *
- * No database tables and no migrations are used by this project.
+ * - Tables `usage_sessions` and `context_terms` (see `supabase/migrations`).
  */
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);

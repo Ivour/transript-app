@@ -70,6 +70,12 @@ export interface SonioxSessionConfig {
   language_hints: string[];
   enable_speaker_diarization: boolean;
   language_hints_strict?: boolean;
+  /**
+   * Words Soniox should recognize and spell as listed. Only a hint: a term is
+   * used when it fits the sentence. Fixed for the whole session; over 8,000
+   * tokens (~10,000 characters) the session is refused.
+   */
+  context?: { terms: string[] };
 }
 
 /** A single recognized token as streamed back by Soniox. */
