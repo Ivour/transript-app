@@ -1,0 +1,3 @@
+Značka livelife je jednobarevný znak bubliny se třemi pruhy vlny (řeč, ze které je text), vždy se slovním názvem `livelife` malými písmeny nebo samostatně.
+
+Znak se kreslí barvou `brand-ink` (v hlavičce), `ink` (neutrálně) nebo `on-brand` na ploše `brand`. Nikdy ho neobkresluj, nezkosuj ani nevyplňuj přechodem. Jako obrázek (`<img>`) použij `assets/Logo/livelife-mark-ink.svg` (světlý motiv) nebo `livelife-mark-light.svg` (tmavý motiv); v kódu raději vlož cestu inline a barvu řiď přes `currentColor`. Ikona aplikace je tmavá: `assets/AppIcon/livelife-app-icon.svg` (zdroj) a hotové PNG `apple-touch-icon-180.png`, `icon-192.png`, `icon-512.png`.

@@ -17,7 +17,16 @@
          came out short by the status bar height right after launch (a gap
          under the dock until the first scroll). -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <!-- Home screen icon (source: livelife/assets/AppIcon). One dark icon for
+         both iOS appearances on purpose: there is no documented way to give a
+         web app a separate dark variant. Bump `v` whenever the image changes,
+         otherwise Safari may offer the old one from its cache. -->
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/apple-touch-icon.png?v=2"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="apple-mobile-web-app-title" content="livelife" />
     <title>livelife</title>
   </head>

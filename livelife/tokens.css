@@ -1,0 +1,166 @@
+/* livelife — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --canvas: #0a0c0f; /* Pozadí aplikace. Tmavý motiv je hlavní. */
+  --glow-mint: #0c211d; /* Ambientní mátová skvrna v rohu plátna (radial-gradient). Jen dekorace, nikdy pod textem bez `glass`. */
+  --glow-blue: #0e1626; /* Ambientní modrá skvrna vpravo; dekorace plátna. */
+  --glow-warm: #18120d; /* Ambientní teplá skvrna dole; dekorace plátna. */
+  --glass: rgba(26,30,35,0.62); /* Výplň plovoucího skla (header, dock) s `blur-glass`. Text na něm: `ink`, `ink-muted`, `brand-ink`. */
+  --glass-strong: rgba(44,50,57,0.7); /* Zesílené sklo pro prvky uvnitř skla (přepínače, segment). Text: `ink`. */
+  --glass-edge: rgba(255,255,255,0.1); /* Světelný okraj skla (1px border) – lom světla na hraně. */
+  --surface-solid: #14181c; /* Plná náhrada skla v režimu Slabý signál (bez blur). Text: `ink`, `ink-muted`. */
+  --hairline: rgba(255,255,255,0.1); /* Jemné dělicí čáry a obrys obrazovky; nenese význam sama o sobě. */
+  --meter-track: rgba(255,255,255,0.12); /* Dráha ukazatele hlasitosti a šrafování odfiltrované části. */
+  --ink: #e9eef0; /* Hlavní text a ikony na `canvas`, `glass`, `surface-solid` a všech `spkN-bg`. */
+  --ink-muted: #9aa5ab; /* Druhotný text: časy, průběžný (nepotvrzený) přepis, popisky. Na `canvas`, `glass` i bublinách ≥ 4,5:1. */
+  --brand: #3be8bf; /* Výplň hlavní akce (Start), segmentu motivu a vlny. Text na ní vždy `on-brand`. */
+  --on-brand: #02221b; /* Text a ikony na výplni `brand` (kontrast ≈ 9:1 v obou motivech). */
+  --brand-ink: #5ff0cb; /* Značková barva pro text a ikony na `canvas`/`glass` (logo ve hlavičce, aktivní ikony). */
+  --toggle-on: #3be8bf; /* Zapnutá dráha přepínače a vyplněná část slideru; ≥ 3:1 vůči `canvas`. */
+  --toggle-off: #5c6c71; /* Vypnutá dráha přepínače a nevyplněná část slideru; ≥ 3:1 vůči `canvas`. */
+  --thumb: #ffffff; /* Pohyblivý kroužek přepínače. */
+  --live: #ff6b61; /* Nahrávání: tlačítko Zastavit, tečka Živě. Jako text na `canvas` ≥ 4,5:1. */
+  --on-live: #1a0504; /* Text a ikony na výplni `live`. */
+  --warn: #ffb340; /* Stav Slabý signál: dráha přepínače, ohraničení bublin ve frontě (≥ 3:1). */
+  --warn-ink: #ffc766; /* Text a ikony stavu Slabý signál na `glass`/`surface-solid`/`canvas`. */
+  --focus: #8ab4ff; /* Fokusový kruh (3px, offset 3px) – leží na `canvas`/`glass`, ≥ 3:1. */
+  --bubble-edge: rgba(255,255,255,0.06); /* 1px okraj karet přepisu. */
+  --spk1-bg: #131c1b; /* Karta mluvčího 1 – skoro neutrální, jen nádech barvy. Text `ink`. */
+  --spk1-label: #3be8bf; /* Tečka mluvčího 1 a kurzor; ≥ 3:1 na `spk1-bg`. */
+  --spk2-bg: #141a24; /* Karta mluvčího 2. Text `ink`. */
+  --spk2-label: #6fa8ff; /* Tečka mluvčího 2 a kurzor; ≥ 3:1 na `spk2-bg`. */
+  --spk3-bg: #1a1724; /* Karta mluvčího 3. Text `ink`. */
+  --spk3-label: #b69cff; /* Tečka mluvčího 3 a kurzor; ≥ 3:1 na `spk3-bg`. */
+  --spk4-bg: #1f161a; /* Karta mluvčího 4. Text `ink`. */
+  --spk4-label: #ff8fa3; /* Tečka mluvčího 4 a kurzor; ≥ 3:1 na `spk4-bg`. */
+  --card: #13171b; /* Pozadí karty přepisu (neutrální). Text `ink`, `ink-muted`. */
+  --spk1-border: rgba(59,232,191,0.5); /* Okraj karty mluvčího 1. */
+  --spk2-border: rgba(111,168,255,0.5); /* Okraj karty mluvčího 2. */
+  --spk3-border: rgba(182,156,255,0.5); /* Okraj karty mluvčího 3. */
+  --spk4-border: rgba(255,143,163,0.5); /* Okraj karty mluvčího 4. */
+  --on-warn: #1f1300; /* Ikona na výplni `warn` (zapnutý slabý signál). */
+  --card-bg: #13171b; /* Pozadí karty přepisu (neutrální). Text `ink`, `ink-muted`. */
+  --glass-shadow: 0 10px 36px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12); /* Plovoucí sklo: header skupiny, dock. */
+  --thumb-shadow: 0 2px 6px rgba(0,0,0,0.28); /* Kroužek přepínače. */
+  --brand-glow: 0 8px 32px rgba(59,232,191,0.32), inset 0 1px 0 rgba(255,255,255,0.4); /* Tlačítko Start. */
+  --live-glow: 0 8px 32px rgba(255,107,97,0.32), inset 0 1px 0 rgba(255,255,255,0.35); /* Tlačítko Zastavit během nahrávání. */
+}
+[data-theme="light"] {
+  --canvas: #eef1f3;
+  --glow-mint: #d6f3ea;
+  --glow-blue: #dde6f7;
+  --glow-warm: #f6eadc;
+  --glass: rgba(255,255,255,0.62);
+  --glass-strong: rgba(255,255,255,0.8);
+  --glass-edge: rgba(255,255,255,0.85);
+  --surface-solid: #f9fafb;
+  --hairline: rgba(10,30,36,0.12);
+  --meter-track: rgba(10,30,36,0.12);
+  --ink: #0c1417;
+  --ink-muted: #4b5c61;
+  --brand: #1fd6ac;
+  --on-brand: #02221b;
+  --brand-ink: #00705a;
+  --toggle-on: #0a8f75;
+  --toggle-off: #75868b;
+  --thumb: #ffffff;
+  --live: #c2271e;
+  --on-live: #ffffff;
+  --warn: #b45f00;
+  --warn-ink: #8a4b00;
+  --focus: #0b57d0;
+  --bubble-edge: rgba(10,30,36,0.07);
+  --spk1-bg: #f3faf8;
+  --spk1-label: #0a8f75;
+  --spk2-bg: #f3f6fc;
+  --spk2-label: #2f6fd6;
+  --spk3-bg: #f6f3fc;
+  --spk3-label: #7b5ce0;
+  --spk4-bg: #fcf3f5;
+  --spk4-label: #d2456b;
+  --card: #ffffff;
+  --spk1-border: rgba(10,143,117,0.55);
+  --spk2-border: rgba(47,111,214,0.5);
+  --spk3-border: rgba(123,92,224,0.5);
+  --spk4-border: rgba(210,69,107,0.5);
+  --on-warn: #ffffff;
+  --card-bg: #ffffff;
+  --glass-shadow: 0 8px 32px rgba(10,40,45,0.14), inset 0 1px 0 rgba(255,255,255,0.8);
+  --brand-glow: 0 8px 28px rgba(31,214,172,0.45), inset 0 1px 0 rgba(255,255,255,0.55);
+  --live-glow: 0 8px 28px rgba(194,39,30,0.4), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+:root {
+  --space-1: 4px; /* Mezera mezi bublinami jednoho mluvčího. */
+  --space-2: 8px; /* Avatar ↔ bublina, mezery uvnitř ovládacích řad. */
+  --space-3: 12px; /* Vnitřní okraje přepínačů, okraj docku k okraji obrazovky. */
+  --space-4: 16px; /* Postranní okraje obrazovky, mezera mezi skupinami bublin. */
+  --space-5: 20px; /* Odstup časových značek. */
+  --space-6: 24px; /* Větší vertikální odstupy. */
+  --space-8: 32px; /* Sekce na cover a prázdný stav. */
+  --radius-tail: 8px; /* Zalomený roh bubliny („ocásek“) u poslední bubliny skupiny. */
+  --radius-sm: 12px; /* Drobné prvky, kroužky ikon uvnitř skla. */
+  --radius-md: 18px; /* Ovladače uvnitř docku. */
+  --radius-lg: 24px; /* Bubliny přepisu. */
+  --radius-xl: 32px; /* Dock (plovoucí spodní lišta). */
+  --radius-device: 47px; /* Zaoblení rámu obrazovky v náhledech. */
+  --radius-pill: 999px; /* Tlačítka, pilulky, segmenty, dráhy přepínačů. */
+  --blur-glass: 24px; /* backdrop-filter pod `glass`; v režimu Slabý signál se nepoužije. */
+  --blur-header: 16px; /* Scroll-edge efekt pod hlavičkou. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  --text-wordmark: 700 22px/26px var(--font-rounded); /* Název v hlavičce, vždy malými písmeny. */
+  --text-empty-title: 700 28px/34px var(--font-rounded); /* Nadpis prázdného stavu. */
+  --text-transcript: 400 19px/26px var(--font-sans); /* Text v bublinách. Výchozí 19 px, A−/A+ mění po 2 px v rozsahu 15–27 px (proměnná --ts). */
+  --text-button-label: 600 20px/24px var(--font-sans); /* Popisek hlavního tlačítka. */
+  --text-callout: 500 15px/20px var(--font-sans); /* Popisky přepínačů. */
+  --text-body: 400 17px/22px var(--font-sans); /* Běžný text, prázdné stavy. */
+  --text-footnote: 500 13px/18px var(--font-sans); /* Časové značky, stavové pilulky. */
+}
+.wordmark {
+  font-family: var(--font-rounded);
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+.empty-title {
+  font-family: var(--font-rounded);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.transcript {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  line-height: 26px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.button-label {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.callout {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.footnote {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+}

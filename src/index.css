@@ -123,8 +123,8 @@
 
   /* Noise-gate slider drawn over the live mic level meter. `--p` = gate
      threshold position, `--lvl` = current mic level, both 0..100% on the
-     SAME scale, so the part of the level bar left of the thumb is exactly
-     what the gate mutes (hatched + grey). */
+     SAME scale: the gate opens when the bar reaches the thumb. Hatched +
+     grey = below that point; an open gate closes only 8 dB lower. */
   .ll-meter {
     position: relative;
     flex: 1;

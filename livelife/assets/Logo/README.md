@@ -1,0 +1,1 @@
+Znak livelife (bublina se třemi pruhy vlny) jako jednobarevné SVG, viewBox `192 232 640 520`. `livelife-mark-ink.svg` má inkoust `#0c1417` (světlý motiv), `livelife-mark-light.svg` `#e9eef0` (tmavý motiv). V kódu vlož cestu inline s `fill="currentColor"` a `fill-rule="evenodd"`.

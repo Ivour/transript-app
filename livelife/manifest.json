@@ -1,0 +1,155 @@
+{
+  "manifestVersion": 3,
+  "name": "livelife",
+  "namespace": "LiveLife",
+  "files": [
+    "assets/AppIcon/README.md",
+    "assets/Logo/README.md",
+    "components/Bubble/README.md",
+    "components/Controls/README.md",
+    "components/IdleScreen/README.md",
+    "components/LiveScreen/README.md",
+    "components/Logo/README.md",
+    "components/LowSignalScreen/README.md",
+    "components/StartButton/README.md",
+    "components/StatusPill/README.md",
+    "components/TopBar/README.md",
+    "components/bundle.css",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Bubble",
+      "group": "Přepis",
+      "summary": "Karta přepisu přes celou šířku: neutrální card-bg, okraj 1,5 px v barvě mluvčího (spkN-border)."
+    },
+    {
+      "name": "Controls",
+      "group": "Ovládání",
+      "summary": "Dock: nahoře hlasitost s prahem filtru, pod ní jedna řada – A−/A+, motiv (jedna ikona), slabý signál (zapnutý = warn), Start/Stop 48 px."
+    },
+    {
+      "name": "IdleScreen",
+      "group": "Obrazovky",
+      "summary": "Prázdný stav před prvním Startem: jen znak a „Řekni něco“."
+    },
+    {
+      "name": "LiveScreen",
+      "group": "Obrazovky",
+      "summary": "Hlavní obrazovka při nahrávání."
+    },
+    {
+      "name": "Logo",
+      "group": "Značka",
+      "summary": "Značka livelife je jednobarevný znak bubliny se třemi pruhy vlny (řeč, ze které je text), vždy se slovním názvem livelife malými písmeny nebo samostatně."
+    },
+    {
+      "name": "LowSignalScreen",
+      "group": "Obrazovky",
+      "summary": "Slabý signál: plné povrchy místo skla, bez ambientního pozadí, neodeslané bubliny s přerušovaným okrajem „Ve frontě“."
+    },
+    {
+      "name": "StartButton",
+      "group": "Ovládání",
+      "summary": "Jedno tlačítko 48 px v řadě docku: brand + mikrofon „Start“, při nahrávání live + čtverec „Stop“."
+    },
+    {
+      "name": "StatusPill",
+      "group": "Přepis",
+      "summary": "Skleněná pilulka pod hlavičkou, jen při zapnutém slabém signálu."
+    },
+    {
+      "name": "TopBar",
+      "group": "Navigace",
+      "summary": "Plovoucí hlavička: vlevo skleněná pilulka se značkou a názvem livelife, vpravo jedna skleněná kapsle se dvěma ikonami – Využití a Odhlásit se."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logo",
+      "order": [
+        "livelife-mark-ink.svg",
+        "livelife-mark-light.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Logo/livelife-mark-ink.svg",
+          "id": "1c37b5ff17f1c528e21e05c4447a471b"
+        },
+        {
+          "path": "assets/Logo/livelife-mark-light.svg",
+          "id": "54559b34f48e45622acd89fcd85e3865"
+        }
+      ]
+    },
+    {
+      "name": "AppIcon",
+      "order": [
+        "livelife-app-icon.svg",
+        "apple-touch-icon-180.png",
+        "icon-192.png",
+        "icon-512.png"
+      ],
+      "files": [
+        {
+          "path": "assets/AppIcon/livelife-app-icon.svg",
+          "id": "5e86473a6cab12e70ca9855e55938b3d"
+        },
+        {
+          "path": "assets/AppIcon/apple-touch-icon-180.png",
+          "id": "c2a947136f2d838d35b207852ec84404"
+        },
+        {
+          "path": "assets/AppIcon/icon-192.png",
+          "id": "81d96608d2a34873b6a287514b6123c6"
+        },
+        {
+          "path": "assets/AppIcon/icon-512.png",
+          "id": "020bab7df56817cb7f6048164b393ef0"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/AppIcon/apple-touch-icon-180.png": {
+        "store": "blob",
+        "id": "c2a947136f2d838d35b207852ec84404",
+        "bytes": 2693,
+        "type": "image/png"
+      },
+      "assets/AppIcon/icon-192.png": {
+        "store": "blob",
+        "id": "81d96608d2a34873b6a287514b6123c6",
+        "bytes": 2857,
+        "type": "image/png"
+      },
+      "assets/AppIcon/icon-512.png": {
+        "store": "blob",
+        "id": "020bab7df56817cb7f6048164b393ef0",
+        "bytes": 8095,
+        "type": "image/png"
+      },
+      "assets/AppIcon/livelife-app-icon.svg": {
+        "store": "blob",
+        "id": "5e86473a6cab12e70ca9855e55938b3d",
+        "bytes": 570,
+        "type": "image/svg+xml"
+      },
+      "assets/Logo/livelife-mark-ink.svg": {
+        "store": "blob",
+        "id": "1c37b5ff17f1c528e21e05c4447a471b",
+        "bytes": 444,
+        "type": "image/svg+xml"
+      },
+      "assets/Logo/livelife-mark-light.svg": {
+        "store": "blob",
+        "id": "54559b34f48e45622acd89fcd85e3865",
+        "bytes": 444,
+        "type": "image/svg+xml"
+      }
+    },
+    "blobBytesUsed": 15103
+  }
+}

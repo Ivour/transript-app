@@ -26,7 +26,7 @@ export default function AppHeader({
     <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-(--safe-top) pb-3">
       <div className="ll-header-fade" />
       <div className="glass flex h-11 items-center gap-2 rounded-full pr-4 pl-3">
-        <LivelifeMark className="h-5.5 w-7.5 flex-none text-brand-ink" />
+        <LivelifeMark className="h-5.75 w-7 flex-none text-brand-ink" />
         <span className="font-rounded text-wordmark text-ink">livelife</span>
       </div>
       <button

@@ -34,7 +34,7 @@ function TranscriptView({
   if (segments.length === 0) {
     return (
       <div className="m-auto flex flex-col items-center gap-3">
-        <LivelifeMark className="h-17.5 w-24 text-brand-ink opacity-90" />
+        <LivelifeMark className="h-19.5 w-24 text-brand-ink opacity-90" />
         <h2 className="mt-2 font-rounded text-empty-title text-ink">
           {isFiltered ? "Všichni jsou skrytí" : "Řekni něco"}
         </h2>

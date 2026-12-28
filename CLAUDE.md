@@ -283,6 +283,12 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
   (`null` = všichni). Limit tokenů platí zvlášť pro viditelné a zvlášť pro
   skryté, aby televize nevytlačila text lidí. Skrytí mluvčí se dál účtují a
   počítají do měření latence.
+  - Ověřeno 2026-12-28 proti buildu ze 17. 12. (před filtrem; větev `main`
+    přímo porovnaná není): worklet i výchozí nastavení pro Soniox stejné, na
+    náhodných rozhovorech 0 rozdílů v mluvčích. Zapnutý filtr ale může jako
+    horší diarizace vypadat: člověk s novým ID zmizí a slovo, u kterého Soniox
+    mluvčího opraví, naskočí později. Diarizaci proto posuzovat s vypnutým
+    filtrem.
 - Stop (`stop()`) pošle `finalize` a po 300 ms zavře socket bez čekání na
   `finished`. Může se tím ztratit konec poslední věty. **Uživatel to
   neřeší** (na posledních větách nezáleží), důležité je jen, aby se session
@@ -379,6 +385,17 @@ latence v docku, upozornění na mikrofon, filtr `<fin>`, cena 0,12 $/h).
   textu), bez blikajícího kurzoru, nefinální text `ink-partial` (výraznější
   než `ink-muted`), výraznější okraje mluvčích, bez dělení karty na odstavce, slider filtru ukazuje dB na škále
   noise gate.
+  - **Dvě designové složky jsou dočasné.** `livelife/` je export z Claude v
+    prohlížeči (2026-12-28): platí z ní logo a ikony (`livelife/assets`), mockupy
+    jsou starší než aplikace. Design sync teprve proběhne a jen směrem **aplikace →
+    prohlížeč** (rozhodl uživatel), takže ze starých mockupů nic nevracet do
+    aplikace. Potom zůstane jen `livelife/` a `livelife-design/` se smaže.
+  - **Ikona na ploše iPhonu** (`public/apple-touch-icon.png`) je záměrně jedna a
+    tmavá pro oba režimy telefonu; zvláštní tmavou variantu pro webové aplikace se
+    na iOS nepodařilo doložit. Při změně obrázku zvýšit `?v=` v `index.html`, na
+    telefonu ikonu smazat a přidat znovu. Webový manifest záměrně není: pro iPhone
+    není potřeba a zdroje se rozcházejí v tom, jestli s ním Safari
+    `apple-touch-icon` nepřestane používat.
 - Existující kód je hustě komentovaný „proč“. U nezřejmých věcí (audio, iOS,
   Soniox) v tom pokračuj, jinak stručně.
 - **Nikdy necommituj ani nepushuj.** Commity i push dělá uživatel sám (ve VS

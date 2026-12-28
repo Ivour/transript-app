@@ -34,9 +34,10 @@ function LevelBar({ micLevel }: { micLevel: MicLevelStore }) {
  * quieter background sources like a TV, independent from Soniox.
  *
  * The level bar and the thumb share one scale (dB, with the quiet end
- * stretched: `noiseGateAmountToSliderPosition`), so the thumb sits exactly at
- * the threshold: whatever part of the bar stays left of the thumb (hatched)
- * is what the gate mutes. Levels below the gentlest threshold read as 0.
+ * stretched: `noiseGateAmountToSliderPosition`), so the gate opens when the
+ * bar reaches the thumb. It closes again only 8 dB lower (`GATE_HYSTERESIS_DB`
+ * in the worklet, keeps word endings), so a bar inside the hatched part doesn't
+ * mean "muted right now". Levels below the gentlest threshold read as 0.
  * The value label shows the real dB threshold so it can be calibrated
  * against a real mic/room.
  */
