@@ -205,6 +205,11 @@ Tap na Start → `useSonioxTranscription.start` → `useAudioCapture`
 - Noise gate (slider „citlivost“) běží před resamplingem a zeslabuje audio
   k nule; může useknout začátky slov, takže nezvyšovat agresivitu bez
   konzultace.
+  - Začátek posuvníku je od 2026-12-28 roztažený (`NOISE_GATE_SLIDER_CURVE` v
+    `audio/constants.ts`), rozsah −50 až −8 dB zůstal. Uživatel ho používá jen
+    občas a potřebuje jen pár prvních dB, víc už kazí srozumitelnost; dřív to
+    byly asi 2 mm. Kdyby to nestačilo, zvýšit na 3 nebo snížit maximum. Worklet
+    se nemění, dostává dál lineární hodnotu.
 - `getUserMedia` má `echoCancellation`, `noiseSuppression` i `autoGainControl`
   **vypnuté** (`MIC_*` v `audio/constants.ts`). První dvě na iOS zapínají voice
   processing, který mění zabarvení hlasu a zhoršuje diarizaci (dvě podobné ženy
@@ -322,8 +327,14 @@ latence v docku, upozornění na mikrofon, filtr `<fin>`, cena 0,12 $/h).
    překresluje 10× za sekundu jen svůj proužek (`lib/micLevel.ts`), ne celou
    stránku. Kdyby baterie ubývala moc, je na řadě jeho plynulá animace
    (`transition: clip-path 90ms` ve skleněném docku).
-7. Známá drobnost: Stop uprostřed promptu na mikrofon může po povolení ukázat
-   zbytečnou chybu mikrofonu. Socket se přitom zavře správně.
+7. **Známé chyby, které se neopravují** (rozhodl uživatel 2026-12-28; zjištěno z
+   kódu):
+   - Odchod na Využití nebo odhlášení během přepisu ho ukončí, ale nezapíše do
+     `usage_sessions`.
+   - Odchod na Využití dřív, než po Startu dorazí klíč, může nechat otevřený
+     účtovaný socket (velmi vzácné, klíč se stahuje předem).
+   - Zastavení uprostřed promptu na mikrofon může po povolení ukázat zbytečnou
+     chybu mikrofonu. Socket se přitom zavře správně.
 
 ## Naměřená latence
 

@@ -2,7 +2,9 @@ import { useSyncExternalStore, type CSSProperties } from "react";
 import { ListFilter } from "lucide-react";
 import {
   dbToNoiseGateAmount,
+  noiseGateAmountToSliderPosition,
   noiseGateAmountToThresholdDb,
+  sliderPositionToNoiseGateAmount,
 } from "../audio/constants";
 import type { MicLevelStore } from "../lib/micLevel";
 
@@ -20,9 +22,8 @@ interface LevelFilterProps {
  */
 function LevelBar({ micLevel }: { micLevel: MicLevelStore }) {
   const levelDb = useSyncExternalStore(micLevel.subscribe, micLevel.get);
-  const style = {
-    "--lvl": `${dbToNoiseGateAmount(levelDb) * 100}%`,
-  } as CSSProperties;
+  const position = noiseGateAmountToSliderPosition(dbToNoiseGateAmount(levelDb));
+  const style = { "--lvl": `${position * 100}%` } as CSSProperties;
 
   return <span className="ll-meter-level" style={style} />;
 }
@@ -32,9 +33,9 @@ function LevelBar({ micLevel }: { micLevel: MicLevelStore }) {
  * meter. Left = gate off (default), right = aggressive gating; reduces
  * quieter background sources like a TV, independent from Soniox.
  *
- * The level bar uses the gate's own dB scale (`dbToNoiseGateAmount`, the
- * inverse of the slider mapping), so the thumb sits exactly at the
- * threshold: whatever part of the bar stays left of the thumb (hatched)
+ * The level bar and the thumb share one scale (dB, with the quiet end
+ * stretched: `noiseGateAmountToSliderPosition`), so the thumb sits exactly at
+ * the threshold: whatever part of the bar stays left of the thumb (hatched)
  * is what the gate mutes. Levels below the gentlest threshold read as 0.
  * The value label shows the real dB threshold so it can be calibrated
  * against a real mic/room.
@@ -46,7 +47,8 @@ export default function LevelFilter({
 }: LevelFilterProps) {
   const isOff = amount <= 0;
   const thresholdDb = noiseGateAmountToThresholdDb(amount);
-  const meterStyle = { "--p": `${amount * 100}%` } as CSSProperties;
+  const position = noiseGateAmountToSliderPosition(amount);
+  const meterStyle = { "--p": `${position * 100}%` } as CSSProperties;
 
   return (
     <div className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-glass-strong px-4 text-ink">
@@ -59,8 +61,12 @@ export default function LevelFilter({
           min={0}
           max={100}
           step={1}
-          value={Math.round(amount * 100)}
-          onChange={(event) => onAmountChange(Number(event.target.value) / 100)}
+          value={Math.round(position * 100)}
+          onChange={(event) =>
+            onAmountChange(
+              sliderPositionToNoiseGateAmount(Number(event.target.value) / 100),
+            )
+          }
           aria-label="Citlivost mikrofonu — potlačení tišších zvuků v okolí"
           aria-valuetext={isOff ? "Vypnuto" : `${Math.round(thresholdDb)} dB`}
         />

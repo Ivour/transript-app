@@ -153,6 +153,28 @@ export function dbToNoiseGateAmount(db: number): number {
   );
 }
 
+/**
+ * How much the quiet end of the slider is stretched (1 = evenly spaced dB).
+ *
+ * The user only ever needs the first few dB (more makes the transcript fall
+ * apart), which was ~2 mm of thumb travel on the iPhone: the range was tuned
+ * with auto gain control on, without it speech is quieter. With 2 the same
+ * threshold sits ~3x further; the top of the range stays reachable for a loud
+ * venue or a hot Rode mic. Only the drawing/handling of the slider, the
+ * worklet still gets the linear 0..1 amount.
+ */
+const NOISE_GATE_SLIDER_CURVE = 2;
+
+/** Gate amount (0..1, linear in dB) -> position on the slider track (0..1). */
+export function noiseGateAmountToSliderPosition(amount: number): number {
+  return amount ** (1 / NOISE_GATE_SLIDER_CURVE);
+}
+
+/** Inverse of `noiseGateAmountToSliderPosition`. */
+export function sliderPositionToNoiseGateAmount(position: number): number {
+  return position ** NOISE_GATE_SLIDER_CURVE;
+}
+
 
 /** dB range the live mic-level meter visualizes (below MIN = shown as silence). */
 export const NOISE_GATE_LEVEL_METER_MIN_DB = -60;
