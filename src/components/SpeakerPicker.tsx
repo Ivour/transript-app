@@ -15,12 +15,12 @@ interface SpeakerButtonProps {
 }
 
 /**
- * Dock button for choosing who is shown: "Všichni", or "2/7" (shown/all)
- * while somebody is hidden. The dot says a hidden speaker is talking.
+ * Dock button for choosing who is shown: the icon, or "2/7" (shown/all)
+ * instead of it while somebody is hidden. The dot says a hidden speaker is
+ * talking.
  *
- * Always rendered and with a fixed width: Stop is right next to it and must
- * not move under the finger when a second speaker appears (or disappears,
- * when Soniox takes an id back) or when the label changes.
+ * Always rendered and always the same size: Stop is right next to it and must
+ * not move under the finger.
  */
 export function SpeakerButton({
   speakers,
@@ -32,7 +32,6 @@ export function SpeakerButton({
   const shownCount = speakers.filter((speaker) => speaker.isVisible).length;
   // With a single speaker there is nobody to choose from.
   const isDisabled = speakers.length < 2;
-  const Icon = isOpen ? X : Users;
 
   return (
     <button
@@ -46,12 +45,17 @@ export function SpeakerButton({
           : "Výběr mluvčích, zobrazeni všichni"
       }
       className={cn(
-        "relative flex h-12 w-25 flex-none items-center justify-center gap-1.5 rounded-full bg-glass-strong text-footnote font-semibold whitespace-nowrap tabular-nums focus-ring disabled:opacity-50",
+        "relative grid size-12 flex-none place-items-center rounded-full bg-glass-strong text-footnote font-semibold whitespace-nowrap tabular-nums focus-ring disabled:opacity-50",
         isFiltered ? "text-brand-ink" : "text-ink",
       )}
     >
-      <Icon className="size-5 flex-none" strokeWidth={2.4} />
-      {isFiltered ? `${shownCount}/${speakers.length}` : "Všichni"}
+      {isOpen ? (
+        <X className="size-5.5" strokeWidth={2.4} />
+      ) : isFiltered ? (
+        `${shownCount}/${speakers.length}`
+      ) : (
+        <Users className="size-5.5" strokeWidth={2.4} />
+      )}
       {isHiddenTalking && (
         <span className="absolute top-0 right-0.5 size-2.5 rounded-full bg-warn ring-2 ring-surface-solid" />
       )}

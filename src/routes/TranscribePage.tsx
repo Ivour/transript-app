@@ -193,9 +193,12 @@ export default function TranscribePage() {
       {/* Cards sit at the bottom (TranscriptView's `mt-auto`) and scroll
           under the header and the dock; the padding keeps the newest card
           above the dock. */}
-      {/* Bottom padding = dock height without the speaker list. */}
+      {/* Bottom padding = dock height without the speaker list.
+          A tap on the transcript closes whichever panel is open (scrolling
+          doesn't count as a tap). */}
       <main
         ref={mainContainerRef}
+        onClick={() => setOpenPanel(null)}
         className="ll-feed flex h-full flex-col overflow-y-auto px-4 pt-[calc(var(--safe-top)+--spacing(25))] pb-[calc(var(--safe-bottom)+--spacing(42.5))]"
       >
         <TranscriptView

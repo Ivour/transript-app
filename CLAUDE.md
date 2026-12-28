@@ -50,11 +50,11 @@ Uživatel je React vývojář (medior), **audio a zpracování signálu nezná**
 - **Staré finální tokeny se záměrně zahazují** (`MAX_FINAL_TOKENS` v
   `lib/transcript.ts`) — čte se jen konec přepisu. Není to bug.
 - **Filtr mluvčích** (od 2026-12-26): zapíná se jen občas, proto je to jedno
-  tlačítko („Všichni“ / „2/7“), které otevře seznam; stálý řádek štítků se
-  zamítl. Od 2026-12-28 je v docku u palce (dřív v hlavičce) a seznam roste z
+  tlačítko s ikonou lidí, které otevře seznam; při zapnutém filtru je místo
+  ikony číslo „2/7“, nikdy text „Všichni“. Stálý řádek štítků se zamítl. Od 2026-12-28 je v docku u palce (dřív v hlavičce) a seznam roste z
   docku nahoru; že při výběru zakryje nejnovější text, je záměr
-  (jednoduchost). Tlačítko je vidět pořád a má pevnou šířku, aby Stop vedle
-  něj neuhýbal; s jedním mluvčím je neaktivní.
+  (jednoduchost). Tlačítko je vidět pořád (s jedním mluvčím neaktivní) a
+  nemění velikost, aby Stop vedle něj neuhýbal.
   - Výchozí stav je bez filtru. Když je někdo skrytý, každé nové ID ze Sonioxu
     se skryje samo (televize má víc hlasů). Cena: člověk, který dostane nové
     ID, zmizí, dokud ho uživatel v seznamu nezapne; upozornění na nový hlas se
@@ -66,7 +66,7 @@ Uživatel je React vývojář (medior), **audio a zpracování signálu nezná**
   velikost chunku, slabý signál, tmavý režim, Využití a odhlášení. Nic se
   nesbaluje a položky jsou bez vysvětlujících popisků. Oranžová tečka na kole =
   nastavení se liší od `DEFAULT_TUNING`. Otevřený je vždy nejvýš jeden panel
-  (nastavení, nebo seznam mluvčích) a Start ho zavře.
+  (nastavení, nebo seznam mluvčích); zavře ho Start i klepnutí na přepis.
 - **V docku je jen to, co je potřeba během rozhovoru:** nahoře citlivost a číslo
   latence, dole velikost písma, mluvčí a Start/Stop.
 - **16 kHz mono `pcm_s16le` stačí.** Nezvyšovat vzorkování ani bitrate,
